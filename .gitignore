@@ -76,4 +76,4 @@ mvnw
 
 ### Node ###
 node_modules/
-dist/
+dist/.env
