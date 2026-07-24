@@ -7,6 +7,9 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 重排序服务，委托 RerankerPort 对检索结果进行语义重排序以提升相关性。
+ */
 @Service
 public class RagRerankService {
 

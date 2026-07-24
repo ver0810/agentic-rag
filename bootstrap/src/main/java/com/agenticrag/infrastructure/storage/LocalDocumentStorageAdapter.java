@@ -11,6 +11,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 
+/**
+ * 本地文件存储适配器，将上传的文档存储到本地文件系统并提供加载与删除能力。
+ */
 @Slf4j
 @Component
 public class LocalDocumentStorageAdapter implements DocumentStoragePort {

@@ -1,5 +1,8 @@
 package com.agenticrag.framework.infrastructure.cache;
 
+/**
+ * 缓存端口，定义嵌入向量缓存与检索结果缓存的接口规范
+ */
 public interface CachePort {
 
     float[] getEmbedding(String text);

@@ -14,6 +14,9 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+/**
+ * AI 提供商路由器，根据运行时配置选择对应的模型工厂创建聊天/嵌入模型
+ */
 @Component
 public class AiProviderRouter {
 

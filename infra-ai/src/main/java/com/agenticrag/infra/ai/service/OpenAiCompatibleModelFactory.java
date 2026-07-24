@@ -23,6 +23,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * OpenAI 兼容模型工厂（非 AiModelFactory 实现），提供聊天模型与嵌入模型的创建能力
+ */
 @Component
 public class OpenAiCompatibleModelFactory {
 

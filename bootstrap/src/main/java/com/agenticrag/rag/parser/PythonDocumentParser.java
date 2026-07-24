@@ -16,6 +16,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.*;
 
+/**
+ * Python 服务文档解析器，通过 HTTP 调用外部 Python FastAPI 服务进行深度学习文档解析。
+ */
 @Component
 public class PythonDocumentParser implements DocumentParser {
 

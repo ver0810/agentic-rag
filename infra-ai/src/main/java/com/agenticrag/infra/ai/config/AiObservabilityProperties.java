@@ -2,6 +2,9 @@ package com.agenticrag.infra.ai.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
+/**
+ * AI 可观测性配置属性，映射 agenticrag.ai.observability 前缀，包含成本与告警配置
+ */
 @ConfigurationProperties(prefix = "agenticrag.ai.observability")
 public class AiObservabilityProperties {
 

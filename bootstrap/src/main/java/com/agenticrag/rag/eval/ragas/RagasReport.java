@@ -2,6 +2,9 @@ package com.agenticrag.rag.eval.ragas;
 
 import java.util.List;
 
+/**
+ * RAGAS 评测报告，汇总所有样本的平均指标和整体评分。
+ */
 public record RagasReport(
         String evalRunId,
         String kbId,

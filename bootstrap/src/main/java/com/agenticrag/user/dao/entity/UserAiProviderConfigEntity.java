@@ -7,6 +7,9 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import java.time.LocalDateTime;
 import lombok.Data;
 
+/**
+ * 用户 AI 提供商配置实体，映射 t_user_ai_provider_config 表
+ */
 @Data
 @TableName("t_user_ai_provider_config")
 public class UserAiProviderConfigEntity {

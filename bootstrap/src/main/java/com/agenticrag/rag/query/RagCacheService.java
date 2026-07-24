@@ -11,6 +11,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
+/**
+ * RAG 缓存服务，提供嵌入向量和检索结果的本地+Redis 两级缓存加速。
+ */
 @Service
 public class RagCacheService {
 

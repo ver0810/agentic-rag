@@ -10,6 +10,9 @@ import javax.crypto.SecretKey;
 import org.springframework.stereotype.Component;
 import org.springframework.util.Assert;
 
+/**
+ * JWT 令牌服务，负责生成、解析和验证访问令牌与刷新令牌。
+ */
 @Component
 public class JwtTokenService {
 

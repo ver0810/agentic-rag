@@ -6,6 +6,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
+/**
+ * 纯文本文档解析器，直接将文件内容按 UTF-8 读取为字符串。
+ */
 @Component
 public class TxtDocumentParser implements DocumentParser {
 

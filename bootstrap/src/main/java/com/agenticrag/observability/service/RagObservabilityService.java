@@ -7,6 +7,9 @@ import com.agenticrag.observability.dto.RagObservabilitySummaryDTO;
 
 import java.util.List;
 
+/**
+ * RAG 可观测性服务接口，提供指标查询、告警生成、摘要及告警分发功能。
+ */
 public interface RagObservabilityService {
 
     RagObservabilityMetricsDTO getMetrics(String userId, int hours);

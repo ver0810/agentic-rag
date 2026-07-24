@@ -15,6 +15,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/**
+ * RAG 可观测性控制器，提供系统监控指标、告警和汇总报告。
+ * 主要端点：GET /api/rag/observability/metrics、GET /api/rag/observability/alerts、
+ * GET /api/rag/observability/summary、POST /api/rag/observability/alerts/dispatch。
+ */
 @RestController
 @RequestMapping("/api/rag/observability")
 public class RagObservabilityController {

@@ -55,3 +55,25 @@ doc-parser-service/models/deepdoc/*.res
 
 ### Uploads ###
 uploads/
+
+mvnw.cmd
+mvnw
+
+### Env files ###
+.env
+.env.local
+.env.*.local
+
+### Logs ###
+*.log
+
+### macOS ###
+.DS_Store
+
+### Editor swap ###
+*.sw?
+*.swo
+
+### Node ###
+node_modules/
+dist/

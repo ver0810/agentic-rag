@@ -30,6 +30,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Python PDF 文档解析器，启动外部 Python 进程执行 PDF 深度解析管线（OCR + 布局分析）。
+ */
 @Component
 public class PythonPdfDocumentParser implements DocumentParser {
 

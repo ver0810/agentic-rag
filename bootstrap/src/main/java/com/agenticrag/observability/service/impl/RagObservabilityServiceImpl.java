@@ -32,6 +32,9 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
+/**
+ * RAG 可观测性服务实现，基于 trace 和 ingestion 数据计算指标、检测异常并生成告警。
+ */
 @Service
 public class RagObservabilityServiceImpl implements RagObservabilityService {
 

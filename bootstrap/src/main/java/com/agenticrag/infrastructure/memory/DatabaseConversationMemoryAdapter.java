@@ -10,6 +10,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * 数据库对话记忆适配器，基于消息表查询最近的对话历史记录。
+ */
 @Component
 public class DatabaseConversationMemoryAdapter implements ConversationMemoryPort {
 

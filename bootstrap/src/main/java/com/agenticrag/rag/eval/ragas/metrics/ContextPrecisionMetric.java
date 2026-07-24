@@ -12,6 +12,9 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * 上下文精确度指标，评估检索到的文档片段与问题的相关性及排序合理性。
+ */
 @Slf4j
 @Component
 public class ContextPrecisionMetric {

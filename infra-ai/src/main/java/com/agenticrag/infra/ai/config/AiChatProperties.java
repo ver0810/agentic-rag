@@ -4,6 +4,9 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
+/**
+ * AI 聊天配置属性，映射 agenticrag.ai.chat 前缀的配置项
+ */
 @ConfigurationProperties(prefix = "agenticrag.ai.chat")
 public class AiChatProperties {
 

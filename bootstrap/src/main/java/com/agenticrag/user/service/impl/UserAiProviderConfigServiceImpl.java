@@ -29,6 +29,9 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 
+/**
+ * 用户 AI 提供商配置服务实现，管理多个 AI 提供商的 API Key 存储、模型发现、配置校验与切换。
+ */
 @Service
 public class UserAiProviderConfigServiceImpl
         extends ServiceImpl<UserAiProviderConfigMapper, UserAiProviderConfigEntity>

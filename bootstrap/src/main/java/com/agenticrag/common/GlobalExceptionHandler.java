@@ -11,6 +11,9 @@ import java.time.OffsetDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * 全局异常处理器，统一处理业务异常、AI 异常、参数校验异常及服务器内部错误。
+ */
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {

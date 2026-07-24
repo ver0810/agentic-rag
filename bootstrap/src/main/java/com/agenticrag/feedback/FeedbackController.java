@@ -6,6 +6,11 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/**
+ * 反馈控制器，收集用户对 RAG 回答的反馈意见。
+ * 主要端点：POST /api/rag/feedback（提交反馈）、
+ * GET /api/rag/feedback（查询反馈列表）、GET /api/rag/feedback/summary。
+ */
 @RestController
 @RequestMapping("/api/rag/feedback")
 public class FeedbackController {

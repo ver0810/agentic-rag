@@ -19,6 +19,9 @@ import reactor.core.publisher.Flux;
 
 import java.util.concurrent.TimeUnit;
 
+/**
+ * 默认 AI 聊天服务实现，支持根据场景切换模型、消息增强与异常翻译
+ */
 @Service
 public class DefaultAiChatService implements AiChatService {
 

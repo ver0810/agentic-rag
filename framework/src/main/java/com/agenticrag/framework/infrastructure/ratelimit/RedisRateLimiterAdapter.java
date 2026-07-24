@@ -5,6 +5,9 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.stereotype.Component;
 
+/**
+ * Redis 限流适配器，基于 Lua 脚本实现分布式令牌桶限流
+ */
 @Slf4j
 @Component
 public class RedisRateLimiterAdapter implements RateLimiterPort {

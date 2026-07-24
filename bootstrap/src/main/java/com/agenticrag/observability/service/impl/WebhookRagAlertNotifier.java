@@ -17,6 +17,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * Webhook RAG 告警通知器实现，通过 HTTP Webhook 将告警信息推送至外部系统。
+ */
 @Slf4j
 @Service
 public class WebhookRagAlertNotifier implements RagAlertNotifier {

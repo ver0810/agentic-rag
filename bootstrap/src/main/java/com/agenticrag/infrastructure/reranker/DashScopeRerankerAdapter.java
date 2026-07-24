@@ -17,6 +17,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * DashScope 重排序适配器，调用阿里云百炼重排序 API 对检索结果进行语义重排。
+ */
 @Slf4j
 public class DashScopeRerankerAdapter implements RerankerPort {
 

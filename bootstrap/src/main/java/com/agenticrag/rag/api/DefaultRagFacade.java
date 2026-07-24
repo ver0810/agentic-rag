@@ -6,6 +6,9 @@ import com.agenticrag.rag.query.RagQueryService;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 
+/**
+ * 默认 RAG 门面实现，委托 RagQueryService 执行实际查询与流式查询。
+ */
 @Service
 public class DefaultRagFacade implements RagFacade {
 

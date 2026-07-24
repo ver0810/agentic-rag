@@ -12,6 +12,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * pgvector 向量索引适配器，基于 PostgreSQL pgvector 扩展实现向量存储、相似度搜索与关键词搜索。
+ */
 @Component
 public class PgVectorIndexAdapter implements VectorIndexPort {
 

@@ -8,6 +8,11 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/**
+ * RAGAS 评估控制器，运行基于 RAGAS 指标的端到端 RAG 评估。
+ * 主要端点：POST /api/eval/ragas/run（批量评估）、
+ * POST /api/eval/ragas/sample（单条评估）。
+ */
 @Slf4j
 @RestController
 @RequestMapping("/api/eval/ragas")

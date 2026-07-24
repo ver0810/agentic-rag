@@ -14,6 +14,12 @@ import reactor.core.publisher.Flux;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 聊天控制器，管理用户会话与消息交互。
+ * 主要端点：POST /chat（普通问答）、POST /chat/stream（流式问答）、
+ * GET /chat/sessions、GET /chat/messages、PUT /chat/session/{id}/title、
+ * POST /chat/session/new、DELETE /chat/session/{sessionId}。
+ */
 @RestController
 @RequestMapping("/chat")
 public class ChatController {

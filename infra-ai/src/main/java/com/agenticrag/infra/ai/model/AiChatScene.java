@@ -1,5 +1,8 @@
 package com.agenticrag.infra.ai.model;
 
+/**
+ * AI 聊天场景枚举，定义通用对话、RAG 问答、评测、摘要、标题生成等场景
+ */
 public enum AiChatScene {
     GENERAL("general"),
     RAG_QA("rag_qa"),

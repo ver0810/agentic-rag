@@ -2,6 +2,9 @@ package com.agenticrag.rag.eval.ragas;
 
 import java.util.List;
 
+/**
+ * RAGAS 评测结果，包含单条样本的各项指标评分及综合分。
+ */
 public record RagasResult(
         String sampleId,
         String question,

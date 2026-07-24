@@ -6,6 +6,9 @@ import java.time.Instant;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+/**
+ * 令牌黑名单服务，将已失效的令牌加入黑名单并自动过期，用于登出和令牌刷新场景。
+ */
 @Service
 public class TokenBlacklistService {
 

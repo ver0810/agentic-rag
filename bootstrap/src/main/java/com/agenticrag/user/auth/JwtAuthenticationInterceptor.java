@@ -16,6 +16,9 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
 
+/**
+ * JWT 认证拦截器，从请求头中提取令牌并验证用户身份，支持基于角色的权限控制。
+ */
 @Component
 public class JwtAuthenticationInterceptor implements HandlerInterceptor {
 

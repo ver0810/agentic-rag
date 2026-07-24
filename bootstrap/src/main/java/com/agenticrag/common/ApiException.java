@@ -2,6 +2,9 @@ package com.agenticrag.common;
 
 import org.springframework.http.HttpStatus;
 
+/**
+ * API 业务异常，包含 HTTP 状态码和业务错误码，用于统一异常处理。
+ */
 public class ApiException extends RuntimeException {
 
     private final HttpStatus status;

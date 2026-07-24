@@ -12,6 +12,9 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * 忠实度指标，评估生成的答案是否完全基于检索到的上下文，不包含幻觉信息。
+ */
 @Slf4j
 @Component
 public class FaithfulnessMetric {

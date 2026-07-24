@@ -18,6 +18,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * 用户服务实现，处理用户注册、登录、令牌刷新/注销、密码修改等业务逻辑。
+ */
 @Service
 public class UserServiceImpl extends ServiceImpl<UserMapper, UserEntity> implements UserService {
 

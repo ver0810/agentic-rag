@@ -8,6 +8,9 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
+/**
+ * 用户实体，映射 t_user 表
+ */
 @Data
 @TableName("t_user")
 public class UserEntity {

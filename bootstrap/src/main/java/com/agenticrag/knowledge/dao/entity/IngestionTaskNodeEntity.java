@@ -7,6 +7,9 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
+/**
+ * 摄入任务节点执行记录实体，映射 t_ingestion_task_node 表
+ */
 @Data
 @TableName("t_ingestion_task_node")
 public class IngestionTaskNodeEntity {

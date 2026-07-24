@@ -5,6 +5,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+/**
+ * RAG 告警分发调度器，定时触发告警检测与通知分发。
+ */
 @Slf4j
 @Component
 public class RagAlertDispatchScheduler {

@@ -7,6 +7,9 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
+/**
+ * 消息实体，映射 t_message 表
+ */
 @Data
 @TableName("t_message")
 public class MessageEntity {

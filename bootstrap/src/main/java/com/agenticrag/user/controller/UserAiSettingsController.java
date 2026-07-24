@@ -16,6 +16,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
+/**
+ * 用户 AI 设置控制器，管理用户级 AI 模型配置。
+ * 主要端点：GET /user/ai-settings、GET /user/ai-settings/options、
+ * POST /user/ai-settings/save、POST /user/ai-settings/switch、
+ * POST /user/ai-settings/verify、DELETE /user/ai-settings。
+ */
 @RestController
 @RequestMapping("/user/ai-settings")
 public class UserAiSettingsController {

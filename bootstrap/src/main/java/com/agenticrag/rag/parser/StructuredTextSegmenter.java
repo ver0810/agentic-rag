@@ -9,6 +9,9 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * 结构化文本分段器，将纯文本按标题、表格、列表和段落分割为逻辑段。
+ */
 final class StructuredTextSegmenter {
 
     private static final Pattern MARKDOWN_HEADING_PATTERN = Pattern.compile("^(#{1,6})\\s+(.+)$");

@@ -6,6 +6,9 @@ import com.baomidou.mybatisplus.extension.service.IService;
 
 import java.util.List;
 
+/**
+ * 用户服务接口，提供注册、登录、令牌刷新、密码修改及用户信息管理功能。
+ */
 public interface UserService extends IService<UserEntity> {
 
     /**

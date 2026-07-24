@@ -6,6 +6,9 @@ import com.agenticrag.knowledge.dto.DocumentStructurePreviewDTO;
 
 import java.util.List;
 
+/**
+ * 知识库服务接口，提供知识库和文档的 CRUD、文档上传、处理及结构预览功能。
+ */
 public interface KnowledgeBaseService {
 
     KnowledgeBaseEntity create(KnowledgeBaseEntity knowledgeBase);

@@ -10,6 +10,9 @@ import com.agenticrag.user.ai.dto.AiSettingsVerifyRequest;
 import com.agenticrag.user.ai.dto.AiSettingsVerifyResponse;
 import java.util.List;
 
+/**
+ * 用户 AI 提供商配置服务接口，管理 API Key、模型选择、配置校验与运行时上下文解析。
+ */
 public interface UserAiProviderConfigService {
 
     List<AiProviderOptionDTO> listProviderOptions(String userId);

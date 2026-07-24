@@ -1,5 +1,8 @@
 package com.agenticrag.user.auth;
 
+/**
+ * 认证相关常量，定义当前用户请求属性键、令牌前缀及令牌类型。
+ */
 public final class AuthConstants {
 
     public static final String CURRENT_USER = "currentUser";

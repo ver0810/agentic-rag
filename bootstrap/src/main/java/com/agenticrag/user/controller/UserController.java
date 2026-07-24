@@ -10,6 +10,12 @@ import java.util.List;
 import org.springframework.http.HttpHeaders;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * 用户管理控制器，处理注册、登录、刷新令牌、密码修改及用户信息查询。
+ * 主要端点：POST /user/register、POST /user/login、POST /user/refresh、
+ * POST /user/logout、POST /user/password/update、GET /user/info、
+ * GET /user/list（管理员）、DELETE /user/{id}（管理员）。
+ */
 @RestController
 @RequestMapping("/user")
 public class UserController {

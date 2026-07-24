@@ -7,6 +7,9 @@ import org.springframework.stereotype.Component;
 import java.util.Comparator;
 import java.util.List;
 
+/**
+ * 文档解析器工厂，根据文件类型和策略选择最合适的解析器，优先使用 Python 服务。
+ */
 @Component
 public class DocumentParserFactory {
 

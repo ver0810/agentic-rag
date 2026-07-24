@@ -17,6 +17,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Cross-Encoder 重排序适配器，调用外部 Cross-Encoder API 对检索结果进行语义重排。
+ */
 @Slf4j
 public class CrossEncoderRerankerAdapter implements RerankerPort {
 

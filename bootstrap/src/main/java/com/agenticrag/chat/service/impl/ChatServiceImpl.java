@@ -31,6 +31,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
+/**
+ * 聊天服务实现，支持普通对话与 RAG 知识库问答，集成 Caffeine 本地缓存。
+ */
 @Service
 public class ChatServiceImpl implements ChatService {
 

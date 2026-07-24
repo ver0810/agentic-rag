@@ -12,6 +12,9 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * 答案正确性指标，评估生成答案与标准答案在事实层面的一致性。
+ */
 @Slf4j
 @Component
 public class AnswerCorrectnessMetric {

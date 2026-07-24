@@ -38,6 +38,9 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
+/**
+ * 默认 RAG 查询服务实现，编排查询改写、向量+关键词混合检索、重排序、上下文扩展与答案生成。
+ */
 @Slf4j
 @Service
 public class DefaultRagQueryService implements RagQueryService {

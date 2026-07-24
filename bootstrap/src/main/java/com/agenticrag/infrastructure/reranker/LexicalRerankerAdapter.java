@@ -10,6 +10,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
+/**
+ * 词法重排序适配器，基于查询词条与文档内容的词法匹配度进行重排序。
+ */
 public class LexicalRerankerAdapter implements RerankerPort {
 
     private final float retrievalWeight;

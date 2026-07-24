@@ -15,6 +15,9 @@ import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
+/**
+ * RAGAS 评测服务，对 RAG 系统执行 faithfulness、relevancy、precision、recall 和 correctness 多维评估。
+ */
 @Slf4j
 @Service
 public class RagasEvalService {

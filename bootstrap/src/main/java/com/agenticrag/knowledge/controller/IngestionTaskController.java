@@ -13,6 +13,10 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 文档解析任务控制器，查询和重试文档处理任务。
+ * 主要端点：GET /api/ingestion/tasks/{taskId}、POST /api/ingestion/tasks/{taskId}/retry。
+ */
 @RestController
 @RequestMapping("/api/ingestion/tasks")
 public class IngestionTaskController {

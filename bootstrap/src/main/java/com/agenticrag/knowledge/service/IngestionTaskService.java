@@ -6,6 +6,9 @@ import com.agenticrag.knowledge.dto.IngestionTaskDTO;
 
 import java.util.List;
 
+/**
+ * 文档摄取任务服务接口，管理任务的入队、领取、状态更新、节点记录和重试逻辑。
+ */
 public interface IngestionTaskService {
 
     String enqueueDocumentTask(KnowledgeDocumentEntity document, String userId);

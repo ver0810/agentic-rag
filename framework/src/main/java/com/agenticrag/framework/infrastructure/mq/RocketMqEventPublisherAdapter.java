@@ -9,6 +9,9 @@ import org.springframework.stereotype.Component;
 
 import java.util.Map;
 
+/**
+ * RocketMQ 事件发布适配器，将文档摄入事件发送至 RocketMQ
+ */
 @Slf4j
 @Component
 public class RocketMqEventPublisherAdapter implements EventPublisherPort {

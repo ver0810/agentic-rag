@@ -4,6 +4,9 @@ import com.agenticrag.infra.ai.service.AiChatService;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 
+/**
+ * 默认 AI 聊天门面实现，委托 AiChatService 完成同步与流式调用
+ */
 @Service
 public class DefaultAiChatFacade implements AiChatFacade {
 

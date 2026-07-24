@@ -21,6 +21,9 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * RAG 调用链跟踪服务实现，基于数据库持久化记录查询调用链及其各阶段执行信息。
+ */
 @Service
 public class RagTraceServiceImpl implements RagTraceService {
 

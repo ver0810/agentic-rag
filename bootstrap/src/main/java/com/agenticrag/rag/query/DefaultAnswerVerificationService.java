@@ -14,6 +14,9 @@ import org.springframework.util.StringUtils;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * 默认答案验证服务实现，利用大模型评估检索证据充分性与答案忠实度（Self-RAG）。
+ */
 @Slf4j
 @Service
 public class DefaultAnswerVerificationService implements AnswerVerificationService {

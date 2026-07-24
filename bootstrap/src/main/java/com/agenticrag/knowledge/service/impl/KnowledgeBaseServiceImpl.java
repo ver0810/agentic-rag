@@ -41,6 +41,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 知识库服务实现，提供知识库/文档的 CRUD、文件上传、文档解析分块嵌入的完整处理流水线。
+ */
 @Slf4j
 @Service
 public class KnowledgeBaseServiceImpl implements KnowledgeBaseService {

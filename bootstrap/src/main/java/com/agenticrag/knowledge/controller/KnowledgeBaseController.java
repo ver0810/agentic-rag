@@ -17,6 +17,13 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 知识库控制器，管理知识库及其文档的增删改查和文档处理。
+ * 主要端点：POST /api/knowledge-base、GET /api/knowledge-base、
+ * DELETE /api/knowledge-base/{id}、POST /api/knowledge-base/{kbId}/documents、
+ * GET /api/knowledge-base/{kbId}/documents、POST /documents/{docId}/process、
+ * GET /documents/{docId}/structure-preview。
+ */
 @RestController
 @RequestMapping("/api/knowledge-base")
 public class KnowledgeBaseController {

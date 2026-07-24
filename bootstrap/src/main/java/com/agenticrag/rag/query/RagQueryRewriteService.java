@@ -11,6 +11,9 @@ import org.springframework.util.StringUtils;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * 查询改写服务，利用大模型将用户问题改写为更适合向量检索的查询，支持单条与多条改写。
+ */
 @Slf4j
 @Service
 public class RagQueryRewriteService {

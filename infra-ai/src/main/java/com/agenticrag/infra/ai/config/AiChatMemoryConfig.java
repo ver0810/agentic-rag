@@ -7,6 +7,9 @@ import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+/**
+ * AI 聊天记忆配置，注入基于数据库的 ChatMemory 实现
+ */
 @Configuration
 public class AiChatMemoryConfig {
 

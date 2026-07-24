@@ -9,6 +9,9 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
+/**
+ * 文档摄入任务实体，映射 t_ingestion_task 表
+ */
 @Data
 @TableName("t_ingestion_task")
 public class IngestionTaskEntity {

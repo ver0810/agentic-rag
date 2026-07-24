@@ -4,6 +4,9 @@ import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
 
+/**
+ * 消息队列事件体，包含事件 ID、类型、负载与时间戳
+ */
 public record MqEvent(
         String eventId,
         String eventType,

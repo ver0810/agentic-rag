@@ -10,6 +10,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import com.agenticrag.user.service.UserAiProviderConfigService;
 
+/**
+ * 向量嵌入控制器，将文本转为向量表示。
+ * 主要端点：POST /embedding。
+ */
 @RestController
 @RequestMapping("/embedding")
 public class EmbeddingController {

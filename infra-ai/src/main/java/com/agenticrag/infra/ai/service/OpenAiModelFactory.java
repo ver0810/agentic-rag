@@ -26,6 +26,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * OpenAI 模型工厂，兼容 OpenAI、DeepSeek、Qwen、Moonshot 等 OpenAI 协议的服务商
+ */
 @Component
 public class OpenAiModelFactory implements AiModelFactory {
 

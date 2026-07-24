@@ -10,6 +10,9 @@ import org.springframework.ai.chat.messages.UserMessage;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * 基于数据库的聊天记忆实现，通过 ConversationMemoryPort 持久化消息
+ */
 public class DatabaseChatMemory implements ChatMemory {
 
 

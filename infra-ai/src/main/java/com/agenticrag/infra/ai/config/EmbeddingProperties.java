@@ -2,6 +2,9 @@ package com.agenticrag.infra.ai.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
+/**
+ * 嵌入模型配置属性，映射 agenticrag.ai.embedding 前缀的配置项
+ */
 @ConfigurationProperties(prefix = "agenticrag.ai.embedding")
 public class EmbeddingProperties {
 

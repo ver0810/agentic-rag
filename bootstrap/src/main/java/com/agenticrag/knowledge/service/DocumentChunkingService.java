@@ -17,6 +17,9 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * 文档分块服务，支持固定大小、段落、递归、语义、Parent-Child 等多种分块策略。
+ */
 @Service
 public class DocumentChunkingService {
 

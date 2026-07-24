@@ -12,6 +12,9 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * 知识库嵌入端口适配器，基于 Spring AI EmbeddingModel 实现文本向量化，支持批量嵌入。
+ */
 @Slf4j
 @Service
 public class KnowledgeEmbeddingPortAdapter implements KnowledgeEmbeddingPort {

@@ -9,6 +9,9 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
+/**
+ * 知识库文档实体，映射 t_knowledge_document 表
+ */
 @Data
 @TableName("t_knowledge_document")
 public class KnowledgeDocumentEntity {

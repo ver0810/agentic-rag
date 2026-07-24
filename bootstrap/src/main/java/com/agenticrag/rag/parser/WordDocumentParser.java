@@ -16,6 +16,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+/**
+ * Word 文档解析器，基于 Apache POI 解析 .docx 和 .doc 格式，提取段落、标题和表格。
+ */
 @Component
 public class WordDocumentParser implements DocumentParser {
 

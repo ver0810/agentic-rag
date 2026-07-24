@@ -12,6 +12,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/**
+ * RAG 链路追踪控制器，查询每次 RAG 查询的完整执行链路。
+ * 主要端点：GET /api/rag/traces、GET /api/rag/traces/{traceId}。
+ */
 @RestController
 @RequestMapping("/api/rag/traces")
 public class RagTraceController {

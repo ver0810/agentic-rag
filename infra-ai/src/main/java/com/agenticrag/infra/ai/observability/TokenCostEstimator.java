@@ -3,6 +3,9 @@ package com.agenticrag.infra.ai.observability;
 import com.agenticrag.infra.ai.config.AiObservabilityProperties;
 import org.springframework.stereotype.Component;
 
+/**
+ * Token 成本估算器，根据字符数估算 Token 数量及调用费用
+ */
 @Component
 public class TokenCostEstimator {
 

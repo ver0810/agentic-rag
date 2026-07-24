@@ -9,6 +9,9 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * 默认 AI 嵌入服务实现，支持根据上下文切换嵌入模型与分批向量化
+ */
 @Service
 public class DefaultAiEmbeddingService implements AiEmbeddingService {
     private static final int MAX_EMBED_BATCH_SIZE = 10;

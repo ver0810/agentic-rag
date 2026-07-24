@@ -2,6 +2,9 @@ package com.agenticrag.rag.parser;
 
 import java.io.InputStream;
 
+/**
+ * 文档解析器接口，定义解析文档文本及结构化解析结果的方法。
+ */
 public interface DocumentParser {
 
     String parse(InputStream inputStream, String fileExtension);

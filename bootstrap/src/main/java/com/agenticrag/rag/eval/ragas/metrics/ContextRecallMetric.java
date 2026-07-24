@@ -12,6 +12,9 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * 上下文召回率指标，评估检索到的上下文是否覆盖了标准答案中的所有关键信息。
+ */
 @Slf4j
 @Component
 public class ContextRecallMetric {

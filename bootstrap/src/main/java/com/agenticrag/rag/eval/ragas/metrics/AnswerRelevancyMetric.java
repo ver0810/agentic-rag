@@ -12,6 +12,9 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * 答案相关性指标，评估生成的答案是否与用户问题相关并直接回应。
+ */
 @Slf4j
 @Component
 public class AnswerRelevancyMetric {

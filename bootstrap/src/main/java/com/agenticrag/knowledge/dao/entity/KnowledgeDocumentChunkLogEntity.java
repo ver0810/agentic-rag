@@ -7,6 +7,9 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
+/**
+ * 文档切片日志实体，映射 t_knowledge_document_chunk_log 表
+ */
 @Data
 @TableName("t_knowledge_document_chunk_log")
 public class KnowledgeDocumentChunkLogEntity {

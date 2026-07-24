@@ -8,6 +8,9 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.concurrent.TimeUnit;
 
+/**
+ * Redis 缓存适配器，基于 RedisTemplate 实现嵌入向量与检索结果的缓存存取
+ */
 @Slf4j
 @Component
 public class RedisCacheAdapter implements CachePort {

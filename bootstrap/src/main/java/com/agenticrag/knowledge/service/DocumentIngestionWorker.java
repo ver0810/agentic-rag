@@ -22,6 +22,9 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 
+/**
+ * 文档摄取工作线程，定时轮询待处理任务并执行文档解析、分块、嵌入和持久化。
+ */
 @Slf4j
 @Component
 @ConditionalOnProperty(name = "agenticrag.ingestion.poll-enabled", havingValue = "true", matchIfMissing = true)

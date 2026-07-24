@@ -24,6 +24,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+/**
+ * 文档摄取任务服务实现，基于数据库实现任务的入队、领取、租约续期及状态管理。
+ */
 @Service
 public class IngestionTaskServiceImpl implements IngestionTaskService {
 

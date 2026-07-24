@@ -7,6 +7,9 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
+/**
+ * 用户反馈实体，映射 t_rag_feedback 表
+ */
 @Data
 @TableName("t_rag_feedback")
 public class FeedbackEntity {

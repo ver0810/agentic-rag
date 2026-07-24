@@ -15,6 +15,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 
+/**
+ * 语义分块服务，基于嵌入向量相似度对文本进行语义分割，失败时自动降级为段落分块。
+ */
 @Service
 public class SemanticChunkingService {
 

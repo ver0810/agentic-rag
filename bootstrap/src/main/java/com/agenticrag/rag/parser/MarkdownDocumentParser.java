@@ -20,6 +20,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
+/**
+ * Markdown 文档解析器，基于 CommonMark 库提取文本并保留标题、代码块、列表等结构化信息。
+ */
 @Component
 public class MarkdownDocumentParser implements DocumentParser {
 

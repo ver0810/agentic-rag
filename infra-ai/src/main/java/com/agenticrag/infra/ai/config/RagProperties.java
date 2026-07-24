@@ -2,6 +2,9 @@ package com.agenticrag.infra.ai.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
+/**
+ * RAG 配置属性，映射 agenticrag.ai.rag 前缀，控制检索、重排序、上下文扩展等行为
+ */
 @ConfigurationProperties(prefix = "agenticrag.ai.rag")
 public class RagProperties {
 

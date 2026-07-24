@@ -6,6 +6,9 @@ import org.springframework.stereotype.Service;
 import java.util.Map;
 import java.util.UUID;
 
+/**
+ * 无操作 RAG 跟踪记录器，当未启用 trace 持久化时作为默认回退实现。
+ */
 @Service
 @ConditionalOnMissingBean(RagTraceRecorder.class)
 public class NoOpRagTraceRecorder implements RagTraceRecorder {

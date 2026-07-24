@@ -7,6 +7,9 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
+/**
+ * RAG 追踪节点执行记录实体，映射 t_rag_trace_node 表
+ */
 @Data
 @TableName("t_rag_trace_node")
 public class RagTraceNodeEntity {

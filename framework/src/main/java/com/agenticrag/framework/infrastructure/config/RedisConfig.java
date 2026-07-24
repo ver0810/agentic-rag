@@ -13,6 +13,9 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 
+/**
+ * Redis 配置，提供 RedisTemplate 与 StringRedisTemplate Bean，使用 JSON 序列化
+ */
 @Configuration
 public class RedisConfig {
 

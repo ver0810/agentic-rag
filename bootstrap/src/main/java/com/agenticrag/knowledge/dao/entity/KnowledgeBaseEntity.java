@@ -7,6 +7,9 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
+/**
+ * 知识库实体，映射 t_knowledge_base 表
+ */
 @Data
 @TableName("t_knowledge_base")
 public class KnowledgeBaseEntity {

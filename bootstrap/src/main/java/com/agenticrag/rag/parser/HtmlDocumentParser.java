@@ -13,6 +13,9 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
+/**
+ * HTML 文档解析器，基于 Jsoup 解析 HTML，提取标题、列表、表格和段落文本。
+ */
 @Component
 public class HtmlDocumentParser implements DocumentParser {
 

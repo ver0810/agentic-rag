@@ -7,6 +7,9 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * 用户反馈服务，提供 RAG 查询反馈的提交、列表查询和统计摘要功能。
+ */
 @Service
 public class FeedbackService {
 

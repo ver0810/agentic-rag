@@ -1,5 +1,8 @@
 package com.agenticrag.rag.eval.ragas.prompt;
 
+/**
+ * RAGAS 评测提示词常量，定义各指标的大模型评估提示模板。
+ */
 public final class RagasPrompts {
 
     private RagasPrompts() {}

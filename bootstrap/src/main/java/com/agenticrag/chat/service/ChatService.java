@@ -8,6 +8,9 @@ import reactor.core.publisher.Flux;
 
 import java.util.List;
 
+/**
+ * 聊天服务接口，提供会话管理、消息查询、对话及流式对话功能。
+ */
 public interface ChatService {
 
     List<ConversationEntity> listSessions(String userId);

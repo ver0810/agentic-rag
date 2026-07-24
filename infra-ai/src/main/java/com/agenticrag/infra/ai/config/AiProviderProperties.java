@@ -8,6 +8,9 @@ import org.springframework.util.StringUtils;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * AI 提供商配置属性，映射 agenticrag.ai 前缀，管理多供应商端点与密钥
+ */
 @ConfigurationProperties(prefix = "agenticrag.ai")
 public class AiProviderProperties {
 

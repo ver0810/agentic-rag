@@ -5,6 +5,9 @@ import com.agenticrag.infra.ai.port.vector.VectorIndexPort;
 
 import java.util.List;
 
+/**
+ * 答案验证服务接口，评估检索证据的充分性和生成答案的忠实性。
+ */
 public interface AnswerVerificationService {
 
     /**

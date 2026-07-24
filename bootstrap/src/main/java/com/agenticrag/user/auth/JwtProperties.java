@@ -2,6 +2,9 @@ package com.agenticrag.user.auth;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
+/**
+ * JWT 配置属性，包括签名密钥和访问/刷新令牌的过期时间。
+ */
 @ConfigurationProperties(prefix = "agenticrag.auth.jwt")
 public class JwtProperties {
 

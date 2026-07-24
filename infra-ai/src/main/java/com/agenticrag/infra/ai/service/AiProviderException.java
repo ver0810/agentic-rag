@@ -2,6 +2,9 @@ package com.agenticrag.infra.ai.service;
 
 import org.springframework.http.HttpStatus;
 
+/**
+ * AI 提供商调用异常，封装 HTTP 状态码与业务错误码
+ */
 public class AiProviderException extends RuntimeException {
 
     private final HttpStatus status;

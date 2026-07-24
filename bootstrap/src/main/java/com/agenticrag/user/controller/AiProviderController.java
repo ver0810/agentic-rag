@@ -8,6 +8,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * AI 供应商控制器，查询可用的 AI 供应商列表。
+ * 主要端点：GET /ai/providers。
+ */
 @RestController
 @RequestMapping("/ai/providers")
 public class AiProviderController {
