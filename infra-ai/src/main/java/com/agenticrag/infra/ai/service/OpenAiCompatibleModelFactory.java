@@ -3,7 +3,10 @@ package com.agenticrag.infra.ai.service;
 import com.agenticrag.infra.ai.model.AiRuntimeOptions;
 import com.agenticrag.infra.ai.model.OpenAiRuntimeOptions;
 import io.micrometer.observation.ObservationRegistry;
+import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.document.MetadataMode;
+import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.ai.openai.OpenAiChatModel;
 import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.ai.openai.OpenAiEmbeddingModel;
@@ -12,8 +15,6 @@ import org.springframework.ai.openai.api.OpenAiApi;
 import org.springframework.retry.support.RetryTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.util.Assert;
-import org.springframework.util.LinkedMultiValueMap;
-import org.springframework.util.MultiValueMap;
 import org.springframework.util.StringUtils;
 import org.springframework.web.client.DefaultResponseErrorHandler;
 import org.springframework.web.client.ResponseErrorHandler;
@@ -24,10 +25,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * OpenAI 兼容模型工厂（非 AiModelFactory 实现），提供聊天模型与嵌入模型的创建能力
+ * OpenAI 兼容模型工厂，实现 AiModelFactory 接口，统一提供聊天模型与嵌入模型的创建能力。
+ * 兼容 OpenAI、DeepSeek、Qwen、Moonshot、Zhipu、SiliconFlow、OpenRouter、Groq 等 OpenAI 协议服务商。
  */
 @Component
-public class OpenAiCompatibleModelFactory {
+public class OpenAiCompatibleModelFactory implements AiModelFactory {
 
     private final RestClient.Builder restClientBuilder;
     private final WebClient.Builder webClientBuilder;
@@ -49,23 +51,49 @@ public class OpenAiCompatibleModelFactory {
         this.responseErrorHandler = new DefaultResponseErrorHandler();
     }
 
-    public OpenAiChatModel createChatModel(AiRuntimeOptions runtimeOptions, OpenAiChatOptions options) {
+    @Override
+    public boolean supports(String provider) {
+        if (provider == null || provider.isBlank()) {
+            return true;
+        }
+        String lower = provider.toLowerCase();
+        return "openai".equals(lower)
+                || "deepseek".equals(lower)
+                || "qwen".equals(lower)
+                || "moonshot".equals(lower)
+                || "zhipu".equals(lower)
+                || "siliconflow".equals(lower)
+                || "openrouter".equals(lower)
+                || "groq".equals(lower);
+    }
+
+    @Override
+    public String getProvider() {
+        return "openai";
+    }
+
+    @Override
+    public ChatModel createChatModel(AiRuntimeOptions options, ChatOptions chatOptions) {
+        OpenAiChatOptions openAiChatOptions = chatOptions instanceof OpenAiChatOptions
+                ? (OpenAiChatOptions) chatOptions
+                : OpenAiChatOptions.builder().build();
         return defaultChatModel.mutate()
-                .openAiApi(buildOpenAiApi(cast(runtimeOptions)))
-                .defaultOptions(options)
+                .openAiApi(buildOpenAiApi(cast(options)))
+                .defaultOptions(openAiChatOptions)
                 .build();
     }
 
-    public OpenAiEmbeddingModel createEmbeddingModel(AiRuntimeOptions runtimeOptions) {
-        OpenAiRuntimeOptions openAiOptions = cast(runtimeOptions);
-        OpenAiEmbeddingOptions options = new OpenAiEmbeddingOptions();
+    @Override
+    public EmbeddingModel createEmbeddingModel(AiRuntimeOptions options) {
+        OpenAiRuntimeOptions openAiOptions = cast(options);
+        OpenAiEmbeddingOptions embeddingOptions = new OpenAiEmbeddingOptions();
         if (openAiOptions.getEmbeddingModel() != null && !openAiOptions.getEmbeddingModel().isBlank()) {
-            options.setModel(openAiOptions.getEmbeddingModel());
+            embeddingOptions.setModel(openAiOptions.getEmbeddingModel());
         }
         return new OpenAiEmbeddingModel(
                 buildOpenAiApi(openAiOptions),
                 MetadataMode.EMBED,
-                options,
+                embeddingOptions,
                 retryTemplate,
                 observationRegistry
         );

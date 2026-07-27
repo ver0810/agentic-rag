@@ -7,6 +7,8 @@ import com.agenticrag.rag.query.RagQueryResult;
 import com.agenticrag.knowledge.service.KnowledgeBaseService;
 import com.agenticrag.user.auth.CurrentUser;
 import com.agenticrag.user.service.UserAiProviderConfigService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
  * RAG 查询控制器，执行检索增强生成（Retrieve-Augment-Generate）查询。
  * 主要端点：POST /api/rag/query。
  */
+@Tag(name = "RAG 查询", description = "执行检索增强生成查询")
 @RestController
 @RequestMapping("/api/rag")
 public class RagController {
@@ -30,6 +33,7 @@ public class RagController {
         this.userAiProviderConfigService = userAiProviderConfigService;
     }
 
+    @Operation(summary = "执行 RAG 查询")
     @PostMapping("/query")
     public ResponseEntity<RagQueryResult> query(@RequestBody Request request,
                                                 @CurrentUser String userId) {

@@ -1,3 +1,7 @@
+jasypt:
+  encryptor:
+    password: ${JASYPT_ENCRYPTOR_PASSWORD:change-me-in-production}
+
 spring:
   application:
     name: agenticrag
@@ -73,6 +77,202 @@ agenticrag:
         api-key: ${OPENAI_API_KEY:${API_KEY}}
         chat-model: ${OPENAI_CHAT_MODEL:deepseek-v4-flash}
         embedding-model: ${OPENAI_EMBEDDING_MODEL:text-embedding-3-small}
+
+    # 供应商目录配置（用于用户 AI 设置界面）
+    providers-catalog:
+      providers:
+        deepseek:
+          provider: deepseek
+          displayName: DeepSeek
+          baseUrl: https://api.deepseek.com
+          defaultChatModel: deepseek-v4-flash
+          defaultEmbeddingModel: ""
+          chatModels:
+            - modelCode: deepseek-v4-flash
+              displayName: DeepSeek V4 Flash
+              modelType: chat
+              recommended: true
+            - modelCode: deepseek-v4-pro
+              displayName: DeepSeek V4 Pro
+              modelType: chat
+              recommended: false
+            - modelCode: deepseek-chat
+              displayName: DeepSeek Chat (Legacy Alias)
+              modelType: chat
+              recommended: false
+            - modelCode: deepseek-reasoner
+              displayName: DeepSeek Reasoner (Legacy Alias)
+              modelType: chat
+              recommended: false
+          embeddingModels: []
+        qwen:
+          provider: qwen
+          displayName: Qwen
+          baseUrl: https://dashscope.aliyuncs.com/compatible-mode
+          defaultChatModel: qwen-plus
+          defaultEmbeddingModel: text-embedding-v3
+          chatModels:
+            - modelCode: qwen-plus
+              displayName: Qwen Plus
+              modelType: chat
+              recommended: true
+            - modelCode: qwen-turbo
+              displayName: Qwen Turbo
+              modelType: chat
+              recommended: false
+            - modelCode: qwen-max
+              displayName: Qwen Max
+              modelType: chat
+              recommended: false
+          embeddingModels:
+            - modelCode: text-embedding-v3
+              displayName: Text Embedding V3
+              modelType: embedding
+              recommended: true
+        moonshot:
+          provider: moonshot
+          displayName: Moonshot
+          baseUrl: https://api.moonshot.cn
+          defaultChatModel: moonshot-v1-8k
+          defaultEmbeddingModel: ""
+          chatModels:
+            - modelCode: moonshot-v1-8k
+              displayName: Moonshot V1 8K
+              modelType: chat
+              recommended: true
+            - modelCode: moonshot-v1-32k
+              displayName: Moonshot V1 32K
+              modelType: chat
+              recommended: false
+            - modelCode: moonshot-v1-128k
+              displayName: Moonshot V1 128K
+              modelType: chat
+              recommended: false
+          embeddingModels: []
+        zhipu:
+          provider: zhipu
+          displayName: Zhipu GLM
+          baseUrl: https://open.bigmodel.cn
+          completionsPath: /api/paas/v4/chat/completions
+          embeddingsPath: /api/paas/v4/embeddings
+          modelsPath: /api/paas/v4/models
+          defaultChatModel: glm-4.7
+          defaultEmbeddingModel: embedding-3
+          chatModels:
+            - modelCode: glm-4.7
+              displayName: GLM 4.7
+              modelType: chat
+              recommended: true
+            - modelCode: glm-4.5-air
+              displayName: GLM 4.5 Air
+              modelType: chat
+              recommended: false
+            - modelCode: glm-4.5
+              displayName: GLM 4.5
+              modelType: chat
+              recommended: false
+          embeddingModels:
+            - modelCode: embedding-3
+              displayName: Embedding 3
+              modelType: embedding
+              recommended: true
+        siliconflow:
+          provider: siliconflow
+          displayName: SiliconFlow
+          baseUrl: https://api.siliconflow.cn
+          defaultChatModel: Qwen/Qwen3-32B
+          defaultEmbeddingModel: BAAI/bge-m3
+          chatModels:
+            - modelCode: Qwen/Qwen3-32B
+              displayName: Qwen3 32B
+              modelType: chat
+              recommended: true
+            - modelCode: deepseek-ai/DeepSeek-V3
+              displayName: DeepSeek V3
+              modelType: chat
+              recommended: false
+            - modelCode: THUDM/GLM-4-32B-0414
+              displayName: GLM 4 32B
+              modelType: chat
+              recommended: false
+          embeddingModels:
+            - modelCode: BAAI/bge-m3
+              displayName: BAAI BGE M3
+              modelType: embedding
+              recommended: true
+            - modelCode: BAAI/bge-large-zh-v1.5
+              displayName: BAAI BGE Large ZH 1.5
+              modelType: embedding
+              recommended: false
+        openai:
+          provider: openai
+          displayName: OpenAI
+          baseUrl: https://api.openai.com
+          defaultChatModel: gpt-4.1-mini
+          defaultEmbeddingModel: text-embedding-3-small
+          chatModels:
+            - modelCode: gpt-4.1-mini
+              displayName: GPT-4.1 Mini
+              modelType: chat
+              recommended: true
+            - modelCode: gpt-4o-mini
+              displayName: GPT-4o Mini
+              modelType: chat
+              recommended: false
+            - modelCode: gpt-4.1
+              displayName: GPT-4.1
+              modelType: chat
+              recommended: false
+          embeddingModels:
+            - modelCode: text-embedding-3-small
+              displayName: Text Embedding 3 Small
+              modelType: embedding
+              recommended: true
+            - modelCode: text-embedding-3-large
+              displayName: Text Embedding 3 Large
+              modelType: embedding
+              recommended: false
+        openrouter:
+          provider: openrouter
+          displayName: OpenRouter
+          baseUrl: https://openrouter.ai/api
+          modelsPath: /v1/models
+          defaultChatModel: openai/gpt-4o-mini
+          defaultEmbeddingModel: ""
+          chatModels:
+            - modelCode: openai/gpt-4o-mini
+              displayName: OpenAI GPT-4o Mini
+              modelType: chat
+              recommended: true
+            - modelCode: anthropic/claude-3.7-sonnet
+              displayName: Claude 3.7 Sonnet
+              modelType: chat
+              recommended: false
+            - modelCode: google/gemini-2.5-flash
+              displayName: Gemini 2.5 Flash
+              modelType: chat
+              recommended: false
+          embeddingModels: []
+        groq:
+          provider: groq
+          displayName: Groq
+          baseUrl: https://api.groq.com/openai
+          defaultChatModel: openai/gpt-oss-20b
+          defaultEmbeddingModel: ""
+          chatModels:
+            - modelCode: openai/gpt-oss-20b
+              displayName: OpenAI GPT OSS 20B
+              modelType: chat
+              recommended: true
+            - modelCode: openai/gpt-oss-120b
+              displayName: OpenAI GPT OSS 120B
+              modelType: chat
+              recommended: false
+            - modelCode: qwen/qwen3-32b
+              displayName: Qwen3 32B
+              modelType: chat
+              recommended: false
+          embeddingModels: []
     
     # Embedding 专用配置（用于知识库向量化）
     embedding:
@@ -147,6 +347,8 @@ agenticrag:
       default-refill-per-minute: ${RATE_LIMIT_DEFAULT_REFILL:30}
 
     # MQ 事件配置
+    mq:
+      enabled: ${MQ_ENABLED:true}
     event:
       ingestion:
         topic: ${EVENT_INGESTION_TOPIC:rag-ingestion-topic}
@@ -164,3 +366,10 @@ server:
       charset: UTF-8
       force: true
   port: 8080
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method

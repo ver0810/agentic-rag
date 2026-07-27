@@ -1,5 +1,6 @@
 package com.agenticrag.framework.infrastructure.config;
 
+import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -22,24 +23,9 @@ public class RocketMqConfig {
         return new EventBindingProperties();
     }
 
+    @Data
     public static class EventBindingProperties {
         private String topic;
         private String consumerGroup;
-
-        public String getTopic() {
-            return topic;
-        }
-
-        public void setTopic(String topic) {
-            this.topic = topic;
-        }
-
-        public String getConsumerGroup() {
-            return consumerGroup;
-        }
-
-        public void setConsumerGroup(String consumerGroup) {
-            this.consumerGroup = consumerGroup;
-        }
     }
 }

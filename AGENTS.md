@@ -228,13 +228,48 @@ Or via Python: `python scripts/eval/run_rag_eval.py --kb-id <id> --samples <file
 
 ## Setup
 
+### Dev Container (recommended)
+
+A VS Code Dev Container configuration is provided under `.devcontainer/`. It includes:
+
+- Java 21 + Maven + Node.js 20 + Python 3.13
+- PostgreSQL 15 with `pgvector` extension
+- Redis
+
+To use it:
+
+1. Open the project in VS Code with the Dev Containers extension installed.
+2. Run **Dev Containers: Reopen in Container**.
+3. After the container builds, copy `.env.example` to `.env` and fill in your AI API keys:
+   ```bash
+   cp .env.example .env
+   # edit .env with BASE_URL, API_KEY, EMBEDDING_API_KEY, etc.
+   ```
+4. PostgreSQL and Redis are already running as sibling containers; the database is initialized with `resources/databases/scheme.sql` and `init.sql` automatically.
+5. Start the backend:
+   ```bash
+   ./mvnw spring-boot:run -pl bootstrap
+   ```
+6. Start the frontend (optional):
+   ```bash
+   cd frontend && npm run dev
+   ```
+7. Start the Python doc-parser service (optional):
+   ```bash
+   cd doc-parser-service
+   source .venv/bin/activate
+   uvicorn app.main:app --reload
+   ```
+
+### Manual setup
+
 1. Create PostgreSQL database and run `resources/databases/scheme.sql` then `resources/databases/init.sql`
 2. Copy `.env` to project root (auto-loaded by `DotenvEnvironmentPostProcessor`):
    - `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` for PostgreSQL
    - `BASE_URL` + `API_KEY` for OpenAI-compatible chat
    - `EMBEDDING_*` for embedding provider (default: DashScope/Qwen)
    - `JWT_SECRET` for auth tokens
-3. `.\mvnw.cmd spring-boot:run -pl bootstrap`
+3. `./mvnw spring-boot:run -pl bootstrap`
 
 Default admin login: `admin` / `admin`.
 
@@ -249,17 +284,20 @@ Default admin login: `admin` / `admin`.
 
 ## Tests
 
-- 3 test classes, all in `bootstrap`
+- 6 test classes, all in `bootstrap`
 - `AgenticragApplicationTests` — context load smoke test
 - `DocumentParserStructureTests` — parser + chunking (pure unit, no Spring context)
 - `DashScopeRerankerAdapterTests` — URL normalization (pure unit)
-- Run: `.\mvnw.cmd test -pl bootstrap`
+- `ApiKeyEncryptorTests` — Jasypt API key encryption (pure unit)
+- `LocalDocumentStorageAdapterTests` — path traversal validation (pure unit)
+- `IngestionPipelineExecutorTests` — node-based ingestion pipeline orchestration (Mockito)
+- Run: `./mvnw test -pl bootstrap`
 
 ## Testing quirks
 
 - `$ { }` patterns in README are Vite interpolation placeholders, not env vars — do not edit them.
 - `.env` is gitignored alongside `.m2repo/` and `artifacts/`.
 - RocketMQ is required for ingestion; disable via `RAG_INGESTION_TOPIC` if testing without async ingestion.
-- No Docker Compose, no Dockerfiles exist.
+- Dev Container configuration is available under `.devcontainer/` (Dockerfile + docker-compose with PostgreSQL/pgvector and Redis). Docker Compose for standalone deployment is reserved for a later phase.
 - Python models (ONNX) are large and not committed — auto-downloaded on first start.
 - Eval output goes to `artifacts/rag-eval/` (PowerShell) or `artifacts/ragas-eval/` (Python).
