@@ -2,10 +2,11 @@ package com.agenticrag.user.service.impl;
 
 import com.agenticrag.infra.ai.model.AiRuntimeContext;
 import com.agenticrag.infra.ai.model.OpenAiRuntimeOptions;
-import com.agenticrag.user.ai.dto.AiConfiguredModelOptionDTO;
 import com.agenticrag.infra.ai.service.OpenAiCompatibleModelFactory;
-import com.agenticrag.user.ai.dto.AiProviderCatalog;
+import com.agenticrag.user.ai.config.AiProviderCatalogProperties;
+import com.agenticrag.user.ai.dto.AiConfiguredModelOptionDTO;
 import com.agenticrag.user.ai.dto.AiModelSwitchRequest;
+import com.agenticrag.user.ai.dto.AiProviderCatalog;
 import com.agenticrag.user.ai.dto.AiProviderModelDTO;
 import com.agenticrag.user.ai.dto.AiProviderOptionDTO;
 import com.agenticrag.user.ai.dto.AiSettingsDTO;
@@ -14,6 +15,7 @@ import com.agenticrag.user.ai.dto.AiSettingsVerifyRequest;
 import com.agenticrag.user.ai.dto.AiSettingsVerifyResponse;
 import com.agenticrag.user.dao.entity.UserAiProviderConfigEntity;
 import com.agenticrag.user.dao.mapper.UserAiProviderConfigMapper;
+import com.agenticrag.user.service.ApiKeyEncryptor;
 import com.agenticrag.user.service.UserAiProviderConfigService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
@@ -37,12 +39,16 @@ public class UserAiProviderConfigServiceImpl
         extends ServiceImpl<UserAiProviderConfigMapper, UserAiProviderConfigEntity>
         implements UserAiProviderConfigService {
 
-    private static final Map<String, AiProviderCatalog> PROVIDERS = createProviders();
-
+    private final AiProviderCatalogProperties catalogProperties;
     private final OpenAiCompatibleModelFactory modelFactory;
+    private final ApiKeyEncryptor apiKeyEncryptor;
 
-    public UserAiProviderConfigServiceImpl(OpenAiCompatibleModelFactory modelFactory) {
+    public UserAiProviderConfigServiceImpl(AiProviderCatalogProperties catalogProperties,
+                                            OpenAiCompatibleModelFactory modelFactory,
+                                            ApiKeyEncryptor apiKeyEncryptor) {
+        this.catalogProperties = catalogProperties;
         this.modelFactory = modelFactory;
+        this.apiKeyEncryptor = apiKeyEncryptor;
     }
 
     @Override
@@ -52,7 +58,7 @@ public class UserAiProviderConfigServiceImpl
                 .eq(UserAiProviderConfigEntity::getUserId, userId))
                 .stream()
                 .collect(java.util.stream.Collectors.toMap(UserAiProviderConfigEntity::getProvider, item -> item, (a, b) -> a));
-        return PROVIDERS.values().stream().map(provider -> {
+        return catalogProperties.getProviders().values().stream().map(provider -> {
             AiProviderOptionDTO dto = new AiProviderOptionDTO(provider.getProvider(), provider.getDisplayName());
             UserAiProviderConfigEntity config = userConfigs.get(provider.getProvider());
             dto.setConfigured(config != null && StringUtils.hasText(config.getApiKey()));
@@ -107,7 +113,7 @@ public class UserAiProviderConfigServiceImpl
             UserAiProviderConfigEntity config = configs.get(0);
             return toSettingsDto(config, requireProvider(config.getProvider()));
         }
-        AiProviderCatalog defaultCatalog = PROVIDERS.values().iterator().next();
+        AiProviderCatalog defaultCatalog = catalogProperties.getProviders().values().iterator().next();
         return toSettingsDto(null, defaultCatalog);
     }
 
@@ -206,7 +212,7 @@ public class UserAiProviderConfigServiceImpl
             config.setEnabled(0);
         }
         config.setBaseUrl(catalog.getBaseUrl());
-        config.setApiKey(apiKey.trim());
+        config.setApiKey(apiKeyEncryptor.encrypt(apiKey.trim()));
         config.setVerified(0);
         config.setLastVerifiedAt(null);
         saveOrUpdate(config);
@@ -329,7 +335,7 @@ public class UserAiProviderConfigServiceImpl
         dto.setAvailableEmbeddingModels(catalog.getEmbeddingModels());
         if (dao != null) {
             dto.setHasApiKey(StringUtils.hasText(dao.getApiKey()));
-            dto.setApiKeyMasked(maskApiKey(dao.getApiKey()));
+            dto.setApiKeyMasked(maskApiKey(apiKeyEncryptor.decrypt(dao.getApiKey())));
             dto.setVerified(dao.getVerified() != null && dao.getVerified() == 1);
             dto.setLastVerifiedAt(dao.getLastVerifiedAt());
             dto.setChatModel(StringUtils.hasText(dao.getChatModel()) ? dao.getChatModel() : catalog.getDefaultChatModel());
@@ -415,7 +421,7 @@ public class UserAiProviderConfigServiceImpl
     }
 
     private AiProviderCatalog requireProvider(String provider) {
-        AiProviderCatalog catalog = PROVIDERS.get(provider);
+        AiProviderCatalog catalog = catalogProperties.getProvider(provider);
         Assert.notNull(catalog, "不支持的provider: " + provider);
         return catalog;
     }
@@ -427,7 +433,7 @@ public class UserAiProviderConfigServiceImpl
         options.setCompletionsPath(catalog.getCompletionsPath());
         options.setEmbeddingsPath(catalog.getEmbeddingsPath());
         options.setModelsPath(catalog.getModelsPath());
-        options.setApiKey(config.getApiKey());
+        options.setApiKey(apiKeyEncryptor.decrypt(config.getApiKey()));
         options.setChatModel(StringUtils.hasText(config.getChatModel()) ? config.getChatModel() : catalog.getDefaultChatModel());
         options.setEmbeddingModel(StringUtils.hasText(config.getEmbeddingModel()) ? config.getEmbeddingModel() : catalog.getDefaultEmbeddingModel());
         return options;
@@ -533,150 +539,6 @@ public class UserAiProviderConfigServiceImpl
         if (!StringUtils.hasText(defaultModel) && !models.isEmpty()) {
             models.get(0).setRecommended(true);
         }
-    }
-
-    private static Map<String, AiProviderCatalog> createProviders() {
-        Map<String, AiProviderCatalog> providers = new LinkedHashMap<>();
-        providers.put("deepseek", new AiProviderCatalog(
-                "deepseek",
-                "DeepSeek",
-                "https://api.deepseek.com",
-                null,
-                null,
-                null,
-                "deepseek-v4-flash",
-                "",
-                List.of(
-                        new AiProviderModelDTO("deepseek-v4-flash", "DeepSeek V4 Flash", "chat", true),
-                        new AiProviderModelDTO("deepseek-v4-pro", "DeepSeek V4 Pro", "chat", false),
-                        new AiProviderModelDTO("deepseek-chat", "DeepSeek Chat (Legacy Alias)", "chat", false),
-                        new AiProviderModelDTO("deepseek-reasoner", "DeepSeek Reasoner (Legacy Alias)", "chat", false)
-                ),
-                List.of()
-        ));
-        providers.put("qwen", new AiProviderCatalog(
-                "qwen",
-                "Qwen",
-                "https://dashscope.aliyuncs.com/compatible-mode",
-                null,
-                null,
-                null,
-                "qwen-plus",
-                "text-embedding-v3",
-                List.of(
-                        new AiProviderModelDTO("qwen-plus", "Qwen Plus", "chat", true),
-                        new AiProviderModelDTO("qwen-turbo", "Qwen Turbo", "chat", false),
-                        new AiProviderModelDTO("qwen-max", "Qwen Max", "chat", false)
-                ),
-                List.of(
-                        new AiProviderModelDTO("text-embedding-v3", "Text Embedding V3", "embedding", true)
-                )
-        ));
-        providers.put("moonshot", new AiProviderCatalog(
-                "moonshot",
-                "Moonshot",
-                "https://api.moonshot.cn",
-                null,
-                null,
-                null,
-                "moonshot-v1-8k",
-                "",
-                List.of(
-                        new AiProviderModelDTO("moonshot-v1-8k", "Moonshot V1 8K", "chat", true),
-                        new AiProviderModelDTO("moonshot-v1-32k", "Moonshot V1 32K", "chat", false),
-                        new AiProviderModelDTO("moonshot-v1-128k", "Moonshot V1 128K", "chat", false)
-                ),
-                List.of()
-        ));
-        providers.put("zhipu", new AiProviderCatalog(
-                "zhipu",
-                "Zhipu GLM",
-                "https://open.bigmodel.cn",
-                "/api/paas/v4/chat/completions",
-                "/api/paas/v4/embeddings",
-                "/api/paas/v4/models",
-                "glm-4.7",
-                "embedding-3",
-                List.of(
-                        new AiProviderModelDTO("glm-4.7", "GLM 4.7", "chat", true),
-                        new AiProviderModelDTO("glm-4.5-air", "GLM 4.5 Air", "chat", false),
-                        new AiProviderModelDTO("glm-4.5", "GLM 4.5", "chat", false)
-                ),
-                List.of(
-                        new AiProviderModelDTO("embedding-3", "Embedding 3", "embedding", true)
-                )
-        ));
-        providers.put("siliconflow", new AiProviderCatalog(
-                "siliconflow",
-                "SiliconFlow",
-                "https://api.siliconflow.cn",
-                null,
-                null,
-                null,
-                "Qwen/Qwen3-32B",
-                "BAAI/bge-m3",
-                List.of(
-                        new AiProviderModelDTO("Qwen/Qwen3-32B", "Qwen3 32B", "chat", true),
-                        new AiProviderModelDTO("deepseek-ai/DeepSeek-V3", "DeepSeek V3", "chat", false),
-                        new AiProviderModelDTO("THUDM/GLM-4-32B-0414", "GLM 4 32B", "chat", false)
-                ),
-                List.of(
-                        new AiProviderModelDTO("BAAI/bge-m3", "BAAI BGE M3", "embedding", true),
-                        new AiProviderModelDTO("BAAI/bge-large-zh-v1.5", "BAAI BGE Large ZH 1.5", "embedding", false)
-                )
-        ));
-        providers.put("openai", new AiProviderCatalog(
-                "openai",
-                "OpenAI",
-                "https://api.openai.com",
-                null,
-                null,
-                null,
-                "gpt-4.1-mini",
-                "text-embedding-3-small",
-                List.of(
-                        new AiProviderModelDTO("gpt-4.1-mini", "GPT-4.1 Mini", "chat", true),
-                        new AiProviderModelDTO("gpt-4o-mini", "GPT-4o Mini", "chat", false),
-                        new AiProviderModelDTO("gpt-4.1", "GPT-4.1", "chat", false)
-                ),
-                List.of(
-                        new AiProviderModelDTO("text-embedding-3-small", "Text Embedding 3 Small", "embedding", true),
-                        new AiProviderModelDTO("text-embedding-3-large", "Text Embedding 3 Large", "embedding", false)
-                )
-        ));
-        providers.put("openrouter", new AiProviderCatalog(
-                "openrouter",
-                "OpenRouter",
-                "https://openrouter.ai/api",
-                null,
-                null,
-                "/v1/models",
-                "openai/gpt-4o-mini",
-                "",
-                List.of(
-                        new AiProviderModelDTO("openai/gpt-4o-mini", "OpenAI GPT-4o Mini", "chat", true),
-                        new AiProviderModelDTO("anthropic/claude-3.7-sonnet", "Claude 3.7 Sonnet", "chat", false),
-                        new AiProviderModelDTO("google/gemini-2.5-flash", "Gemini 2.5 Flash", "chat", false)
-                ),
-                List.of()
-        ));
-        providers.put("groq", new AiProviderCatalog(
-                "groq",
-                "Groq",
-                "https://api.groq.com/openai",
-                null,
-                null,
-                null,
-                "openai/gpt-oss-20b",
-                "",
-                List.of(
-                        new AiProviderModelDTO("openai/gpt-oss-20b", "OpenAI GPT OSS 20B", "chat", true),
-                        new AiProviderModelDTO("openai/gpt-oss-120b", "OpenAI GPT OSS 120B", "chat", false),
-                        new AiProviderModelDTO("qwen/qwen3-32b", "Qwen3 32B", "chat", false)
-                ),
-                List.of()
-        ));
-        return providers;
     }
 
 }

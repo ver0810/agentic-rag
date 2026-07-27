@@ -1,0 +1,54 @@
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: .devcontainer/Dockerfile
+    container_name: agenticrag-dev
+    volumes:
+      - ..:/workspaces/agentic-rag:cached
+    command: sleep infinity
+    environment:
+      # Database
+      DB_URL: jdbc:postgresql://postgres:5432/agenticrag
+      DB_USERNAME: agenticrag
+      DB_PASSWORD: agenticrag
+      # Redis
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      # MQ disabled by default in dev; enable when you have RocketMQ available
+      MQ_ENABLED: "false"
+      # JWT secret (development only — change in production)
+      JWT_SECRET: dev-change-me-in-production-min-32-chars
+    networks:
+      - agenticrag
+
+  postgres:
+    image: pgvector/pgvector:pg15
+    container_name: agenticrag-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: agenticrag
+      POSTGRES_PASSWORD: agenticrag
+      POSTGRES_DB: agenticrag
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ../resources/databases/scheme.sql:/docker-entrypoint-initdb.d/01-scheme.sql
+      - ../resources/databases/init.sql:/docker-entrypoint-initdb.d/02-init.sql
+    ports:
+      - "5432:5432"
+    networks:
+      - agenticrag
+
+  redis:
+    image: redis:7-alpine
+    container_name: agenticrag-redis
+    restart: unless-stopped
+    networks:
+      - agenticrag
+
+volumes:
+  postgres-data:
+
+networks:
+  agenticrag:
+    driver: bridge

@@ -1,6 +1,8 @@
 package com.agenticrag.rag.eval.ragas;
 
 import com.agenticrag.user.auth.CurrentUser;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -13,6 +15,7 @@ import java.util.List;
  * 主要端点：POST /api/eval/ragas/run（批量评估）、
  * POST /api/eval/ragas/sample（单条评估）。
  */
+@Tag(name = "RAGAS 评估", description = "基于 RAGAS 指标执行 RAG 端到端评估")
 @Slf4j
 @RestController
 @RequestMapping("/api/eval/ragas")
@@ -24,6 +27,7 @@ public class RagasEvalController {
         this.ragasEvalService = ragasEvalService;
     }
 
+    @Operation(summary = "批量 RAGAS 评估")
     @PostMapping("/run")
     public ResponseEntity<RagasReport> runEvaluation(@RequestBody EvalRequest request,
                                                      @CurrentUser String userId) {
@@ -35,6 +39,7 @@ public class RagasEvalController {
         return ResponseEntity.ok(report);
     }
 
+    @Operation(summary = "单条 RAGAS 评估")
     @PostMapping("/sample")
     public ResponseEntity<RagasResult> evaluateSample(@RequestBody SampleRequest request,
                                                       @CurrentUser String userId) {

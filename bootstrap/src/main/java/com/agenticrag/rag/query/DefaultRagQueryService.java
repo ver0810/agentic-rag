@@ -13,6 +13,8 @@ import com.agenticrag.knowledge.dao.entity.KnowledgeBaseEntity;
 import com.agenticrag.knowledge.dao.entity.KnowledgeChunkEntity;
 import com.agenticrag.knowledge.dao.mapper.KnowledgeBaseMapper;
 import com.agenticrag.knowledge.dao.mapper.KnowledgeChunkMapper;
+import com.agenticrag.rag.query.retrieve.HybridRetrieveService;
+import com.agenticrag.rag.query.retrieve.RetrieveResult;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
@@ -58,8 +60,7 @@ public class DefaultRagQueryService implements RagQueryService {
             回答：
             """;
 
-    private final KnowledgeEmbeddingPort embeddingPort;
-    private final VectorIndexPort vectorIndexPort;
+    private final HybridRetrieveService hybridRetrieveService;
     private final AiChatService chatService;
     private final RagProperties ragProperties;
     private final RagQueryRewriteService ragQueryRewriteService;
@@ -69,7 +70,6 @@ public class DefaultRagQueryService implements RagQueryService {
     private final KnowledgeBaseMapper knowledgeBaseMapper;
     private final KnowledgeChunkMapper knowledgeChunkMapper;
     private final AnswerVerificationService answerVerificationService;
-    private final RagCacheService ragCacheService;
     private final Executor applicationTaskExecutor;
 
     private final Cache<String, KnowledgeBaseSettings> kbSettingsCache = Caffeine.newBuilder()
@@ -77,8 +77,7 @@ public class DefaultRagQueryService implements RagQueryService {
             .maximumSize(500)
             .build();
 
-    public DefaultRagQueryService(KnowledgeEmbeddingPort embeddingPort,
-                                  VectorIndexPort vectorIndexPort,
+    public DefaultRagQueryService(HybridRetrieveService hybridRetrieveService,
                                   @Lazy AiChatService chatService,
                                   RagProperties ragProperties,
                                   RagQueryRewriteService ragQueryRewriteService,
@@ -88,10 +87,8 @@ public class DefaultRagQueryService implements RagQueryService {
                                   KnowledgeBaseMapper knowledgeBaseMapper,
                                   KnowledgeChunkMapper knowledgeChunkMapper,
                                   AnswerVerificationService answerVerificationService,
-                                  RagCacheService ragCacheService,
                                   @org.springframework.beans.factory.annotation.Qualifier("applicationTaskExecutor") Executor applicationTaskExecutor) {
-        this.embeddingPort = embeddingPort;
-        this.vectorIndexPort = vectorIndexPort;
+        this.hybridRetrieveService = hybridRetrieveService;
         this.chatService = chatService;
         this.ragProperties = ragProperties;
         this.ragQueryRewriteService = ragQueryRewriteService;
@@ -101,7 +98,6 @@ public class DefaultRagQueryService implements RagQueryService {
         this.knowledgeBaseMapper = knowledgeBaseMapper;
         this.knowledgeChunkMapper = knowledgeChunkMapper;
         this.answerVerificationService = answerVerificationService;
-        this.ragCacheService = ragCacheService;
         this.applicationTaskExecutor = applicationTaskExecutor;
     }
 
@@ -137,12 +133,6 @@ public class DefaultRagQueryService implements RagQueryService {
         try {
             RetrievalResult retrievalResult = retrieve(query, kbId, userId, context, topK, traceId);
 
-            if (ragProperties.isSelfRagEnabled()) {
-                String verifyNodeId = ragTraceRecorder.startNode(traceId, "verify_evidence", "evidence_quality", Map.of());
-                AnswerVerificationService.EvidenceQuality quality = answerVerificationService.evaluateEvidence(query, retrievalResult.results(), context);
-                ragTraceRecorder.completeNode(traceId, verifyNodeId, Map.of("sufficient", quality.sufficient(), "score", quality.score(), "reason", quality.reason()));
-            }
-
             String prompt = String.format(retrievalResult.promptTemplate(), retrievalResult.retrievedContext(), query);
             int estimatedPromptTokens = tokenCostEstimator.estimateTokens(prompt);
 
@@ -157,11 +147,15 @@ public class DefaultRagQueryService implements RagQueryService {
                 final RetrievalResult finalRetrievalResult = retrievalResult;
                 CompletableFuture.runAsync(() -> {
                     try {
+                        String evidenceNodeId = ragTraceRecorder.startNode(traceId, "verify_evidence", "evidence_quality", Map.of());
+                        AnswerVerificationService.EvidenceQuality quality = answerVerificationService.evaluateEvidence(query, finalRetrievalResult.results(), context);
+                        ragTraceRecorder.completeNode(traceId, evidenceNodeId, Map.of("sufficient", quality.sufficient(), "score", quality.score(), "reason", quality.reason()));
+
                         String faithNodeId = ragTraceRecorder.startNode(traceId, "verify_faithfulness", "answer_faithfulness", Map.of());
                         AnswerVerificationService.FaithfulnessResult faith = answerVerificationService.verifyFaithfulness(query, finalAnswer, finalRetrievalResult.results(), context);
                         ragTraceRecorder.completeNode(traceId, faithNodeId, Map.of("faithful", faith.faithful(), "score", faith.score(), "reason", faith.reason()));
                     } catch (Exception e) {
-                        log.error("Async faithfulness verification failed for trace {}: {}", traceId, e.getMessage());
+                        log.error("Async self-RAG verification failed for trace {}: {}", traceId, e.getMessage());
                     } finally {
                         completeTrace(traceId, finalRetrievalResult, finalAnswer, estimatedPromptTokens, estimatedAnswerTokens);
                     }
@@ -188,12 +182,6 @@ public class DefaultRagQueryService implements RagQueryService {
         try {
             RetrievalResult retrievalResult = retrieve(query, kbId, userId, context, topK, traceId);
 
-            if (ragProperties.isSelfRagEnabled()) {
-                String verifyNodeId = ragTraceRecorder.startNode(traceId, "verify_evidence", "evidence_quality", Map.of());
-                AnswerVerificationService.EvidenceQuality quality = answerVerificationService.evaluateEvidence(query, retrievalResult.results(), context);
-                ragTraceRecorder.completeNode(traceId, verifyNodeId, Map.of("sufficient", quality.sufficient(), "score", quality.score(), "reason", quality.reason()));
-            }
-            
             ChatResult metadata = new ChatResult(
                     null,
                     "rag",
@@ -228,12 +216,16 @@ public class DefaultRagQueryService implements RagQueryService {
                         if (ragProperties.isSelfRagEnabled()) {
                             return Mono.fromFuture(CompletableFuture.supplyAsync(() -> {
                                 try {
+                                    String evidenceNodeId = ragTraceRecorder.startNode(traceId, "verify_evidence", "evidence_quality", Map.of());
+                                    AnswerVerificationService.EvidenceQuality quality = answerVerificationService.evaluateEvidence(query, retrievalResult.results(), context);
+                                    ragTraceRecorder.completeNode(traceId, evidenceNodeId, Map.of("sufficient", quality.sufficient(), "score", quality.score(), "reason", quality.reason()));
+
                                     String faithNodeId = ragTraceRecorder.startNode(traceId, "verify_faithfulness", "answer_faithfulness", Map.of());
                                     AnswerVerificationService.FaithfulnessResult faith = answerVerificationService.verifyFaithfulness(query, fullAnswer.toString(), retrievalResult.results(), context);
                                     ragTraceRecorder.completeNode(traceId, faithNodeId, Map.of("faithful", faith.faithful(), "score", faith.score(), "reason", faith.reason()));
                                     return ChatEvent.verification(faith);
                                 } catch (Exception e) {
-                                    log.error("Async faithfulness verification failed for trace {}: {}", traceId, e.getMessage());
+                                    log.error("Async self-RAG verification failed for trace {}: {}", traceId, e.getMessage());
                                     return null;
                                 } finally {
                                     int estimatedAnswerTokens = tokenCostEstimator.estimateTokens(fullAnswer.toString());
@@ -241,6 +233,8 @@ public class DefaultRagQueryService implements RagQueryService {
                                 }
                             }, applicationTaskExecutor)).filter(java.util.Objects::nonNull);
                         }
+                        int estimatedAnswerTokens = tokenCostEstimator.estimateTokens(fullAnswer.toString());
+                        completeTrace(traceId, retrievalResult, fullAnswer.toString(), estimatedPromptTokens, estimatedAnswerTokens);
                         return Mono.empty();
                     }),
                     Flux.just(ChatEvent.done())
@@ -390,90 +384,33 @@ public class DefaultRagQueryService implements RagQueryService {
         double effectiveThreshold = kbSettings.similarityThreshold();
 
         List<String> queries = rewriteQuery(query, userId, context, traceId);
-        String retrieveNodeId = ragTraceRecorder.startNode(traceId, "retrieve", "hybrid_retrieve", Map.of("queries", queries));
-        
-        try {
-            Map<String, Object> filter = Map.of("kbId", kbId);
-            List<List<? extends VectorIndexPort.SearchResult>> allVectorResults = new ArrayList<>();
-            List<List<? extends VectorIndexPort.SearchResult>> allKeywordResults = new ArrayList<>();
-            int totalEstimatedEmbeddingTokens = 0;
-            double totalEstimatedEmbeddingCost = 0;
+        RetrieveResult retrieveResult = hybridRetrieveService.retrieve(queries, kbId, effectiveTopK, effectiveThreshold, traceId);
 
-            if (ragProperties.isParallelRetrievalEnabled() && queries.size() > 1) {
-                List<CompletableFuture<QueryResultPair>> futures = queries.stream()
-                        .map(q -> CompletableFuture.supplyAsync(() -> performSingleRetrieve(q, effectiveTopK, effectiveThreshold, filter), applicationTaskExecutor))
-                        .toList();
-
-                CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
-
-                for (CompletableFuture<QueryResultPair> future : futures) {
-                    QueryResultPair pair = future.join();
-                    allVectorResults.add(pair.vectorResults());
-                    if (pair.keywordResults() != null) {
-                        allKeywordResults.add(pair.keywordResults());
-                    }
-                    totalEstimatedEmbeddingTokens += pair.tokens();
-                    totalEstimatedEmbeddingCost += pair.cost();
-                }
-            } else {
-                for (String q : queries) {
-                    QueryResultPair pair = performSingleRetrieve(q, effectiveTopK, effectiveThreshold, filter);
-                    allVectorResults.add(pair.vectorResults());
-                    if (pair.keywordResults() != null) {
-                        allKeywordResults.add(pair.keywordResults());
-                    }
-                    totalEstimatedEmbeddingTokens += pair.tokens();
-                    totalEstimatedEmbeddingCost += pair.cost();
-                }
+        List<? extends VectorIndexPort.SearchResult> results = retrieveResult.results();
+        if (ragProperties.isRerankEnabled()) {
+            results = ragRerankService.rerank(query, results, effectiveTopK);
+            if (ragProperties.getRerankThreshold() > 0) {
+                double threshold = ragProperties.getRerankThreshold();
+                results = results.stream().filter(r -> r.score() >= threshold).toList();
             }
-
-            List<? extends VectorIndexPort.SearchResult> results = queries.size() == 1 ? allVectorResults.get(0) : mergeMultiQueryResults(allVectorResults, allKeywordResults, effectiveTopK);
-            if (ragProperties.isRerankEnabled()) {
-                results = ragRerankService.rerank(query, results, effectiveTopK);
-                if (ragProperties.getRerankThreshold() > 0) {
-                    double threshold = ragProperties.getRerankThreshold();
-                    results = results.stream().filter(r -> r.score() >= threshold).toList();
-                }
-            }
-
-            if (ragProperties.isContextExpansionEnabled()) {
-                results = expandContext(results, traceId);
-            }
-
-            ragTraceRecorder.completeNode(traceId, retrieveNodeId, Map.of("resultCount", results.size()));
-            
-            String retrievedContext = results.stream()
-                    .limit(ragProperties.getMaxContextChunks())
-                    .map(this::toEvidenceBlock)
-                    .collect(Collectors.joining("\n\n"));
-
-            return new RetrievalResult(queries, results, retrievedContext, kbSettings.promptTemplate(), totalEstimatedEmbeddingTokens, totalEstimatedEmbeddingCost);
-        } catch (Exception ex) {
-            ragTraceRecorder.failNode(traceId, retrieveNodeId, ex.getMessage(), Map.of());
-            throw ex;
-        }
-    }
-
-    private QueryResultPair performSingleRetrieve(String q, int effectiveTopK, double effectiveThreshold, Map<String, Object> filter) {
-        int estimatedTokens = tokenCostEstimator.estimateTokens(q);
-        double estimatedCost = tokenCostEstimator.estimateEmbeddingCost(estimatedTokens);
-
-        float[] queryEmbedding = ragCacheService.getEmbedding(q);
-        if (queryEmbedding == null) {
-            queryEmbedding = embeddingPort.embed(q);
-            ragCacheService.putEmbedding(q, queryEmbedding);
         }
 
-        List<? extends VectorIndexPort.SearchResult> vectorResults = vectorIndexPort.search(queryEmbedding, effectiveTopK, filter)
-                .stream().filter(r -> r.score() >= effectiveThreshold).toList();
-
-        List<? extends VectorIndexPort.SearchResult> keywordResults = null;
-        if (ragProperties.isHybridEnabled()) {
-            keywordResults = vectorIndexPort.keywordSearch(q, effectiveTopK, filter)
-                    .stream().filter(r -> r.score() >= effectiveThreshold).toList();
+        if (ragProperties.isContextExpansionEnabled()) {
+            results = expandContext(results, traceId);
         }
 
-        return new QueryResultPair(vectorResults, keywordResults, estimatedTokens, estimatedCost);
+        String retrievedContext = results.stream()
+                .limit(ragProperties.getMaxContextChunks())
+                .map(this::toEvidenceBlock)
+                .collect(Collectors.joining("\n\n"));
+
+        return new RetrievalResult(
+                queries,
+                results,
+                retrievedContext,
+                kbSettings.promptTemplate(),
+                retrieveResult.totalEstimatedEmbeddingTokens(),
+                retrieveResult.totalEstimatedEmbeddingCost());
     }
 
     private List<String> rewriteQuery(String query, String userId, AiRuntimeContext context, String traceId) {
@@ -656,49 +593,6 @@ public class DefaultRagQueryService implements RagQueryService {
         }
         return suffix.toString();
     }
-
-    private List<? extends VectorIndexPort.SearchResult> mergeMultiQueryResults(
-            List<List<? extends VectorIndexPort.SearchResult>> allVectorResults,
-            List<List<? extends VectorIndexPort.SearchResult>> allKeywordResults,
-            int topK) {
-        int k = ragProperties.getRrfK();
-        Map<String, Double> rrfScores = new LinkedHashMap<>();
-        Map<String, VectorIndexPort.SearchResult> resultLookup = new LinkedHashMap<>();
-
-        for (List<? extends VectorIndexPort.SearchResult> vectorResults : allVectorResults) {
-            for (int i = 0; i < vectorResults.size(); i++) {
-                VectorIndexPort.SearchResult result = vectorResults.get(i);
-                double rrfScore = 1.0 / (k + i + 1);
-                rrfScores.merge(result.chunkId(), rrfScore, Double::sum);
-                resultLookup.putIfAbsent(result.chunkId(), result);
-            }
-        }
-
-        for (List<? extends VectorIndexPort.SearchResult> keywordResults : allKeywordResults) {
-            for (int i = 0; i < keywordResults.size(); i++) {
-                VectorIndexPort.SearchResult result = keywordResults.get(i);
-                double rrfScore = 1.0 / (k + i + 1);
-                rrfScores.merge(result.chunkId(), rrfScore, Double::sum);
-                resultLookup.putIfAbsent(result.chunkId(), result);
-            }
-        }
-
-        return rrfScores.entrySet().stream()
-                .sorted(Map.Entry.<String, Double>comparingByValue().reversed())
-                .limit(topK)
-                .map(entry -> {
-                    VectorIndexPort.SearchResult source = resultLookup.get(entry.getKey());
-                    return new SearchResultView(source.chunkId(), source.content(), entry.getValue().floatValue(), source.metadata());
-                })
-                .toList();
-    }
-
-    private record QueryResultPair(
-            List<? extends VectorIndexPort.SearchResult> vectorResults,
-            List<? extends VectorIndexPort.SearchResult> keywordResults,
-            int tokens,
-            double cost
-    ) {}
 
     private record SearchResultView(String chunkId, String content, float score, Map<String, Object> metadata)
             implements VectorIndexPort.SearchResult {}

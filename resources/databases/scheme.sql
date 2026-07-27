@@ -535,6 +535,8 @@ CREATE TABLE t_knowledge_vector
 
 CREATE INDEX idx_kv_metadata ON t_knowledge_vector USING gin (metadata);
 CREATE INDEX idx_kv_tsv ON t_knowledge_vector USING gin (tsv);
+CREATE INDEX idx_kv_embedding_hnsw ON t_knowledge_vector
+    USING hnsw (embedding vector_cosine_ops) WITH (m = 16, ef_construction = 64);
 COMMENT ON TABLE t_knowledge_vector IS '知识库向量存储表';
 COMMENT ON COLUMN t_knowledge_vector.id IS '分块ID';
 COMMENT ON COLUMN t_knowledge_vector.content IS '分块文本内容';

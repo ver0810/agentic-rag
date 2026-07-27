@@ -9,6 +9,11 @@ import com.agenticrag.knowledge.service.IngestionTaskService;
 import com.agenticrag.knowledge.service.KnowledgeBaseService;
 import com.agenticrag.user.auth.CurrentUser;
 import com.agenticrag.common.SessionIdGenerator;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -26,6 +31,8 @@ import java.util.Map;
  */
 @RestController
 @RequestMapping("/api/knowledge-base")
+@SecurityRequirement(name = "BearerAuth")
+@Tag(name = "知识库管理", description = "知识库、文档上传与处理任务")
 public class KnowledgeBaseController {
 
     private final KnowledgeBaseService knowledgeBaseService;
@@ -40,9 +47,11 @@ public class KnowledgeBaseController {
         this.ingestionTaskService = ingestionTaskService;
     }
 
+    @Operation(summary = "创建知识库")
+    @ApiResponse(responseCode = "200", description = "返回创建成功的知识库")
     @PostMapping
     public ResponseEntity<KnowledgeBaseEntity> create(@RequestBody KnowledgeBaseEntity knowledgeBase,
-                                                   @CurrentUser String userId) {
+                                                      @CurrentUser String userId) {
         knowledgeBase.setCreatedBy(userId);
         knowledgeBase.setCollectionName("kb_" + SessionIdGenerator.generate());
         if (knowledgeBase.getEmbeddingModel() == null || knowledgeBase.getEmbeddingModel().isBlank()) {
@@ -51,28 +60,36 @@ public class KnowledgeBaseController {
         return ResponseEntity.ok(knowledgeBaseService.create(knowledgeBase));
     }
 
+    @Operation(summary = "列出当前用户的知识库")
+    @ApiResponse(responseCode = "200", description = "返回知识库列表")
     @GetMapping
     public ResponseEntity<List<KnowledgeBaseEntity>> list(@CurrentUser String userId) {
         return ResponseEntity.ok(knowledgeBaseService.list(userId));
     }
 
+    @Operation(summary = "获取知识库详情")
+    @ApiResponse(responseCode = "200", description = "返回知识库详情")
     @GetMapping("/{id}")
-    public ResponseEntity<KnowledgeBaseEntity> getById(@PathVariable String id,
-                                                    @CurrentUser String userId) {
+    public ResponseEntity<KnowledgeBaseEntity> getById(@PathVariable @Parameter(description = "知识库 ID") String id,
+                                                       @CurrentUser String userId) {
         return ResponseEntity.ok(knowledgeBaseService.getById(id, userId));
     }
 
+    @Operation(summary = "删除知识库")
+    @ApiResponse(responseCode = "200", description = "删除成功")
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable String id,
+    public ResponseEntity<Void> delete(@PathVariable @Parameter(description = "知识库 ID") String id,
                                        @CurrentUser String userId) {
         knowledgeBaseService.delete(id, userId);
         return ResponseEntity.ok().build();
     }
 
+    @Operation(summary = "上传文档到知识库")
+    @ApiResponse(responseCode = "200", description = "返回上传的文档记录")
     @PostMapping("/{kbId}/documents")
     public ResponseEntity<KnowledgeDocumentEntity> uploadDocument(
-            @PathVariable String kbId,
-            @RequestParam("file") MultipartFile file,
+            @PathVariable @Parameter(description = "知识库 ID") String kbId,
+            @RequestParam("file") @Parameter(description = "文档文件") MultipartFile file,
             @CurrentUser String userId) throws IOException {
 
         String fileName = file.getOriginalFilename();
@@ -85,21 +102,27 @@ public class KnowledgeBaseController {
         return ResponseEntity.ok(knowledgeBaseService.uploadDocument(kbId, fileName, fileType, fileSize, storagePath, userId));
     }
 
+    @Operation(summary = "列出知识库下的文档")
+    @ApiResponse(responseCode = "200", description = "返回文档列表")
     @GetMapping("/{kbId}/documents")
-    public ResponseEntity<List<KnowledgeDocumentEntity>> listDocuments(@PathVariable String kbId,
-                                                                    @CurrentUser String userId) {
+    public ResponseEntity<List<KnowledgeDocumentEntity>> listDocuments(@PathVariable @Parameter(description = "知识库 ID") String kbId,
+                                                                         @CurrentUser String userId) {
         return ResponseEntity.ok(knowledgeBaseService.listDocuments(kbId, userId));
     }
 
+    @Operation(summary = "删除文档")
+    @ApiResponse(responseCode = "200", description = "删除成功")
     @DeleteMapping("/documents/{docId}")
-    public ResponseEntity<Void> deleteDocument(@PathVariable String docId,
+    public ResponseEntity<Void> deleteDocument(@PathVariable @Parameter(description = "文档 ID") String docId,
                                                @CurrentUser String userId) {
         knowledgeBaseService.deleteDocument(docId, userId);
         return ResponseEntity.ok().build();
     }
 
+    @Operation(summary = "触发文档处理任务")
+    @ApiResponse(responseCode = "202", description = "任务已排队，返回任务 ID")
     @PostMapping("/documents/{docId}/process")
-    public ResponseEntity<Map<String, String>> processDocument(@PathVariable String docId,
+    public ResponseEntity<Map<String, String>> processDocument(@PathVariable @Parameter(description = "文档 ID") String docId,
                                                                @CurrentUser String userId) {
         String taskId = knowledgeBaseService.enqueueProcessDocument(docId, userId);
         return ResponseEntity.accepted().body(Map.of(
@@ -107,19 +130,23 @@ public class KnowledgeBaseController {
                 "taskId", taskId));
     }
 
+    @Operation(summary = "查询文档处理任务")
+    @ApiResponse(responseCode = "200", description = "返回任务列表")
     @GetMapping("/documents/{docId}/tasks")
-    public ResponseEntity<List<IngestionTaskDTO>> listDocumentTasks(@PathVariable String docId,
-                                                                    @CurrentUser String userId) {
+    public ResponseEntity<List<IngestionTaskDTO>> listDocumentTasks(@PathVariable @Parameter(description = "文档 ID") String docId,
+                                                                      @CurrentUser String userId) {
         return ResponseEntity.ok(ingestionTaskService.listDocumentTasks(docId, userId));
     }
 
+    @Operation(summary = "预览文档结构")
+    @ApiResponse(responseCode = "200", description = "返回文档结构预览")
     @GetMapping("/documents/{docId}/structure-preview")
     public ResponseEntity<DocumentStructurePreviewDTO> previewDocumentStructure(
-            @PathVariable String docId,
-            @RequestParam(value = "strategy", required = false) String strategy,
-            @RequestParam(value = "maxSegments", required = false) Integer maxSegments,
-            @RequestParam(value = "maxPages", required = false) Integer maxPages,
-            @RequestParam(value = "maxChunks", required = false) Integer maxChunks,
+            @PathVariable @Parameter(description = "文档 ID") String docId,
+            @RequestParam(value = "strategy", required = false) @Parameter(description = "解析策略") String strategy,
+            @RequestParam(value = "maxSegments", required = false) @Parameter(description = "最大段落数") Integer maxSegments,
+            @RequestParam(value = "maxPages", required = false) @Parameter(description = "最大页数") Integer maxPages,
+            @RequestParam(value = "maxChunks", required = false) @Parameter(description = "最大分块数") Integer maxChunks,
             @CurrentUser String userId) {
         return ResponseEntity.ok(knowledgeBaseService.previewDocumentStructure(
                 docId,
