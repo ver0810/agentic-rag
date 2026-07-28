@@ -1,4 +1,4 @@
-import { AlertCircle, Bot, Bug, CheckCircle2, Copy, FileText, Mail, Map, Search, ThumbsDown, ThumbsUp, User } from 'lucide-react';
+import { AlertCircle, Bot, Bug, CheckCircle2, Copy, FileText, Mail, Map, OctagonPause, Search, ThumbsDown, ThumbsUp, User } from 'lucide-react';
 import { lazy, Suspense, type RefObject } from 'react';
 import type { Message } from '../../api/chat';
 import type { RagCitation } from '../../api/knowledge';
@@ -117,6 +117,20 @@ export default function ChatContent({
                     </Suspense>
                   )}
                   </div>
+
+                  {message.role === 'assistant' && message.status === 'aborted' ? (
+                    <div className="flex items-center gap-1 mt-1 px-1 text-[10px] text-gray-400">
+                      <OctagonPause size={10} />
+                      <span>Stopped</span>
+                    </div>
+                  ) : null}
+
+                  {message.role === 'assistant' && message.status === 'error' ? (
+                    <div className="flex items-center gap-1 mt-1 px-1 text-[10px] text-red-500">
+                      <AlertCircle size={10} />
+                      <span>Failed to generate</span>
+                    </div>
+                  ) : null}
 
                   {message.traceId ? (
                     <div className="flex flex-wrap gap-2 mt-1 px-1">

@@ -1,6 +1,14 @@
 import type { RagCitation, RagRetrievedChunk } from './knowledge';
 import axios from 'axios';
 
+export interface MessageVerification {
+  faithful: boolean;
+  score: number;
+  reason: string;
+}
+
+export type MessageStatus = 'complete' | 'aborted' | 'error';
+
 export interface MessageMetadata {
   sourceType?: 'rag' | 'chat';
   scene?: string;
@@ -9,16 +17,13 @@ export interface MessageMetadata {
   rewrittenQuery?: string;
   citations?: RagCitation[];
   retrievedChunks?: RagRetrievedChunk[];
-  verification?: {
-    faithful: boolean;
-    score: number;
-    reason: string;
-  };
+  verification?: MessageVerification;
 }
 
 export interface Message {
   role: 'user' | 'assistant';
   content: string;
+  status?: MessageStatus;
   sourceType?: 'rag' | 'chat';
   scene?: string;
   kbId?: string;
@@ -26,11 +31,7 @@ export interface Message {
   rewrittenQuery?: string;
   citations?: RagCitation[];
   retrievedChunks?: RagRetrievedChunk[];
-  verification?: {
-    faithful: boolean;
-    score: number;
-    reason: string;
-  };
+  verification?: MessageVerification;
 }
 
 export interface ChatMessageResponse {
@@ -38,6 +39,7 @@ export interface ChatMessageResponse {
   userId: string;
   role: 'user' | 'assistant';
   content: string;
+  status?: MessageStatus;
   metadataJson?: string;
 }
 
@@ -47,12 +49,8 @@ export interface Conversation {
   lastTime: string;
 }
 
-export interface ChatSessionResponse {
-  sessionId: string;
-  message: string;
-}
-
 export interface ChatResult {
+  conversationId?: string;
   answer: string;
   sourceType: 'rag' | 'chat';
   scene?: string;
@@ -61,6 +59,18 @@ export interface ChatResult {
   rewrittenQuery?: string;
   citations: RagCitation[];
   retrievedChunks: RagRetrievedChunk[];
+}
+
+export interface ChatQueryPayload {
+  message: string;
+  conversationId?: string | null;
+  scene?: string;
+  kbId?: string | null;
+}
+
+export interface StreamCallbacks {
+  onUpdate?: (text: string, metadata?: ChatResult, verification?: MessageVerification) => void;
+  onSession?: (conversationId: string) => void;
 }
 
 const getAuthHeaders = () => {
@@ -73,39 +83,37 @@ const getAuthHeaders = () => {
 };
 
 export const ChatAPI = {
-  getSessions: () => axios.get<any[]>('/chat/sessions'),
-  
-  getMessages: (conversationId: string) => 
-    axios.get<ChatMessageResponse[]>(`/chat/messages?conversationId=${conversationId}`),
-  
-  newSession: () => axios.post<ChatSessionResponse>('/chat/session/new'),
+  getSessions: () => axios.get<Conversation[]>('/chat/sessions'),
 
-  queryChat: (message: string, conversationId: string, scene?: string, kbId?: string) =>
-    axios.post<ChatResult>('/chat/query', { message, conversationId, scene, kbId }),
-  
-  renameSession: (conversationId: string, title: string) => 
-    axios.put(`/chat/session/${conversationId}/title?title=${encodeURIComponent(title)}`),
-  
-  deleteSession: (conversationId: string) => 
-    axios.delete(`/chat/session/${conversationId}`),
+  getMessages: (conversationId: string) =>
+    axios.get<ChatMessageResponse[]>(`/chat/sessions/${conversationId}/messages`),
+
+  queryChat: (payload: ChatQueryPayload) =>
+    axios.post<ChatResult>('/chat/query', payload),
+
+  renameSession: (conversationId: string, title: string) =>
+    axios.patch(`/chat/sessions/${conversationId}`, { title }),
+
+  deleteSession: (conversationId: string) =>
+    axios.delete(`/chat/sessions/${conversationId}`),
 
   streamChat: async (
-    message: string, 
-    conversationId: string, 
-    scene?: string, 
-    kbId?: string,
-    onUpdate?: (text: string, metadata?: ChatResult, verification?: any) => void,
+    payload: ChatQueryPayload,
+    callbacks: StreamCallbacks,
     signal?: AbortSignal
   ) => {
-    const url = new URL('/chat/stream', window.location.origin);
-    url.searchParams.append('message', message);
-    url.searchParams.append('conversationId', conversationId);
-    if (scene) url.searchParams.append('scene', scene);
-    if (kbId) url.searchParams.append('kbId', kbId);
-
-    const response = await fetch(url.toString(), {
+    const response = await fetch('/chat/stream', {
       method: 'POST',
-      headers: getAuthHeaders(),
+      headers: {
+        ...getAuthHeaders(),
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        message: payload.message,
+        conversationId: payload.conversationId ?? null,
+        scene: payload.scene ?? null,
+        kbId: payload.kbId ?? null
+      }),
       signal
     });
 
@@ -137,7 +145,7 @@ export const ChatAPI = {
       buffer = events.pop() || '';
 
       for (const event of events) {
-        let dataLines: string[] = [];
+        const dataLines: string[] = [];
         for (const line of event.split('\n')) {
           if (line.startsWith('data:')) {
             dataLines.push(line.substring(5).trim());
@@ -148,27 +156,28 @@ export const ChatAPI = {
         const dataStr = dataLines.join('\n');
         if (!dataStr) continue;
 
+        let parsed: { type?: string; data?: any };
         try {
-          const parsed = JSON.parse(dataStr);
-          if (parsed.type === 'metadata') {
-            currentMetadata = parsed.data;
-            if (onUpdate) onUpdate(accumulatedContent, currentMetadata);
-          } else if (parsed.type === 'chunk') {
-            accumulatedContent += parsed.data;
-            if (onUpdate) onUpdate(accumulatedContent, currentMetadata);
-          } else if (parsed.type === 'verification') {
-            if (onUpdate) onUpdate(accumulatedContent, currentMetadata, parsed.data);
-          } else if (parsed.type === 'error') {
-            throw new Error(parsed.data);
-          } else if (parsed.type === 'done') {
-            done = true;
-          }
+          parsed = JSON.parse(dataStr);
         } catch (e) {
-          if (e instanceof Error && e.message !== 'No reader' && !e.message.startsWith('Failed to fetch')) {
-            console.warn('Failed to parse SSE event:', e, dataStr);
-          } else {
-            throw e;
-          }
+          console.warn('Failed to parse SSE event:', e, dataStr);
+          continue;
+        }
+
+        if (parsed.type === 'session') {
+          callbacks.onSession?.(parsed.data);
+        } else if (parsed.type === 'metadata') {
+          currentMetadata = parsed.data;
+          callbacks.onUpdate?.(accumulatedContent, currentMetadata);
+        } else if (parsed.type === 'chunk') {
+          accumulatedContent += parsed.data;
+          callbacks.onUpdate?.(accumulatedContent, currentMetadata);
+        } else if (parsed.type === 'verification') {
+          callbacks.onUpdate?.(accumulatedContent, currentMetadata, parsed.data);
+        } else if (parsed.type === 'error') {
+          throw new Error(parsed.data || 'Stream error');
+        } else if (parsed.type === 'done') {
+          done = true;
         }
       }
     }

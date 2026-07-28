@@ -1,11 +1,12 @@
 import { useEffect, useRef, type FormEvent } from 'react';
-import { Send } from 'lucide-react';
+import { Send, Square } from 'lucide-react';
 
 interface ChatComposerProps {
   input: string;
   isLoading: boolean;
   onInputChange: (value: string) => void;
   onSubmit: (event: FormEvent) => void;
+  onStop?: () => void;
 }
 
 export default function ChatComposer({
@@ -13,6 +14,7 @@ export default function ChatComposer({
   isLoading,
   onInputChange,
   onSubmit,
+  onStop,
 }: ChatComposerProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -45,17 +47,28 @@ export default function ChatComposer({
             className="w-full p-4 pr-16 resize-none bg-transparent focus:outline-none text-[15px] max-h-[200px] overflow-y-auto"
           />
           <div className="absolute right-3 bottom-3 flex items-center gap-2">
-            <button
-              type="submit"
-              disabled={isLoading || !input.trim()}
-              className={`p-2 rounded-xl transition-all ${
-                isLoading || !input.trim()
-                  ? 'bg-gray-100 text-gray-300'
-                  : 'bg-black text-white hover:scale-105 active:scale-95'
-              }`}
-            >
-              <Send size={18} strokeWidth={2.5} />
-            </button>
+            {isLoading ? (
+              <button
+                type="button"
+                onClick={onStop}
+                className="p-2 rounded-xl bg-black text-white hover:scale-105 active:scale-95 transition-all"
+                title="Stop generating"
+              >
+                <Square size={16} strokeWidth={2.5} fill="currentColor" />
+              </button>
+            ) : (
+              <button
+                type="submit"
+                disabled={!input.trim()}
+                className={`p-2 rounded-xl transition-all ${
+                  !input.trim()
+                    ? 'bg-gray-100 text-gray-300'
+                    : 'bg-black text-white hover:scale-105 active:scale-95'
+                }`}
+              >
+                <Send size={18} strokeWidth={2.5} />
+              </button>
+            )}
           </div>
         </form>
         <p className="text-[11px] text-center text-gray-400 mt-3 font-medium">

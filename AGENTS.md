@@ -41,8 +41,8 @@ agenticrag/                           multi-module Maven (Java 17, Spring Boot 3
 │       │   │   ├── dao/               entity + mapper (MyBatis-Plus)
 │       │   │   └── dto/
 │       │   ├── chat/
-│       │   │   ├── controller/        GET /chat/sessions, /messages, PUT /session/{id}/title, POST /chat, /chat/stream
-│       │   │   ├── service/           ChatService → RagFacade if kbId present, else → AiChatService
+│       │   │   ├── controller/        GET /chat/sessions, GET /chat/sessions/{id}/messages, PATCH/DELETE /chat/sessions/{id}, POST /chat/query, /chat/stream (conversationId 可空 → 懒创建会话)
+│       │   │   ├── service/           ChatService → RagFacade if kbId present, else → AiChatService; 流式中断保存 partial（t_message.status=complete/aborted/error）
 │       │   │   └── dto/
 │       │   ├── knowledge/
 │       │   │   ├── controller/        POST/GET/DELETE /api/knowledge-base, POST upload documents, POST /process
@@ -118,17 +118,17 @@ agenticrag/                           multi-module Maven (Java 17, Spring Boot 3
 │   ├── eslint.config.js
 │   ├── tailwind.config.js
 │   └── src/
-│       ├── main.tsx                  app entrypoint
+│       ├── main.tsx                  app entrypoint (imports api/client.ts side effects)
 │       ├── App.tsx                   router + layout
-│       ├── api/                      chat.ts, knowledge.ts, eval.ts, trace.ts, observability.ts, feedback.ts
-│       ├── components/
-│       │   ├── chat/                 ChatComposer, ChatContent, ChatHeader, ChatSidebar, CitationPanel, types
-│       │   ├── auth/                 AuthCard
-│       │   ├── KnowledgeBaseView.tsx
-│       │   ├── EvalView.tsx
-│       │   ├── ObservabilityView.tsx
-│       │   └── ...
-│       ├── pages/                    Login.tsx, Register.tsx
+│       ├── api/                      client.ts (axios 拦截器), chat.ts, knowledge.ts, eval.ts, trace.ts, observability.ts, feedback.ts
+│       ├── features/
+│       │   ├── chat/                 ChatComposer, ChatContent, ChatHeader, ChatSidebar, CitationPanel, MessageContent, types, useChatSessions, useChatStream
+│       │   ├── knowledge/            KnowledgeBaseView, AddKbModal
+│       │   ├── observability/        ObservabilityView
+│       │   ├── eval/                 EvalView
+│       │   └── settings/             AddModelModal
+│       ├── components/               ProtectedRoute, auth/AuthCard
+│       ├── pages/                    Login.tsx, Register.tsx, ChatPage.tsx
 │       └── utils/                    auth.ts (JWT token management)
 │
 ├── doc-parser-service/               standalone Python FastAPI doc parser (port :8000)

@@ -11,6 +11,10 @@ public record ChatEvent(
         return new ChatEvent("chunk", content);
     }
 
+    public static ChatEvent session(String conversationId) {
+        return new ChatEvent("session", conversationId);
+    }
+
     public static ChatEvent metadata(Object metadata) {
         return new ChatEvent("metadata", metadata);
     }
