@@ -2,29 +2,29 @@ import { Suspense, useEffect, useRef, useState, type FormEvent, memo, useCallbac
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { ArrowDown } from 'lucide-react';
-import { ChatAPI, type Message, type MessageMetadata } from '../../api/chat';
-import { FeedbackAPI } from '../../api/feedback';
-import { KnowledgeAPI, type KnowledgeBase, type RagCitation } from '../../api/knowledge';
-import ChatSidebar from './ChatSidebar';
-import ChatHeader from './ChatHeader';
-import ChatContent from './ChatContent';
-import ChatComposer from './ChatComposer';
-import CitationPanel from './CitationPanel';
+import { ChatAPI, type Message, type MessageMetadata } from '../api/chat';
+import { FeedbackAPI } from '../api/feedback';
+import { KnowledgeAPI, type KnowledgeBase, type RagCitation } from '../api/knowledge';
+import ChatSidebar from '../features/chat/ChatSidebar';
+import ChatHeader from '../features/chat/ChatHeader';
+import ChatContent from '../features/chat/ChatContent';
+import ChatComposer from '../features/chat/ChatComposer';
+import CitationPanel from '../features/chat/CitationPanel';
 import type {
   AiSettings,
   ChatSessionItem,
   ConfiguredModelOption,
   ObservabilityTab,
   SidebarTab,
-} from './types';
-import { clearAuth } from '../../utils/auth';
+} from '../features/chat/types';
+import { clearAuth } from '../utils/auth';
 
 // Lazy components for better code splitting
-const AddModelModal = lazy(() => import('../AddModelModal'));
-const AddKbModal = lazy(() => import('../AddKbModal'));
-const KnowledgeBaseView = lazy(() => import('../KnowledgeBaseView'));
-const ObservabilityView = lazy(() => import('../ObservabilityView'));
-const EvalView = lazy(() => import('../EvalView'));
+const AddModelModal = lazy(() => import('../features/settings/AddModelModal'));
+const AddKbModal = lazy(() => import('../features/knowledge/AddKbModal'));
+const KnowledgeBaseView = lazy(() => import('../features/knowledge/KnowledgeBaseView'));
+const ObservabilityView = lazy(() => import('../features/observability/ObservabilityView'));
+const EvalView = lazy(() => import('../features/eval/EvalView'));
 
 // Memoized sub-components to prevent unnecessary re-renders
 const MemoizedChatSidebar = memo(ChatSidebar);
@@ -33,7 +33,7 @@ const MemoizedChatContent = memo(ChatContent);
 const MemoizedChatComposer = memo(ChatComposer);
 const MemoizedCitationPanel = memo(CitationPanel);
 
-export default function ChatInterface() {
+export default function ChatPage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);

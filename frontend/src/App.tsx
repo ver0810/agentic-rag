@@ -1,10 +1,10 @@
 import { Suspense, lazy, Component, type ReactNode } from 'react';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import ProtectedRoute from './components/ProtectedRoute';
-import ChatInterface from './components/chat/ChatInterface';
 
 const Login = lazy(() => import('./pages/Login'));
 const Register = lazy(() => import('./pages/Register'));
+const ChatPage = lazy(() => import('./pages/ChatPage'));
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
   state = { hasError: false };
@@ -51,7 +51,7 @@ function App() {
               path="/"
               element={
                 <ProtectedRoute>
-                  <ChatInterface />
+                  <ChatPage />
                 </ProtectedRoute>
               }
             />

@@ -7,7 +7,7 @@ import {
   Plus,
   Trash2
 } from 'lucide-react';
-import { EvalAPI, type RagasSampleInput, type RagasReport, type RagasResult } from '../api/eval';
+import { EvalAPI, type RagasSampleInput, type RagasReport, type RagasResult } from '../../api/eval';
 
 const formatScore = (value: number | null | undefined) => {
   if (value == null) return '-';

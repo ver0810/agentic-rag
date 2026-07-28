@@ -31,10 +31,10 @@ const nodeTypeStyles: Record<string, { icon: React.ReactNode; color: string; bg:
   default: { icon: <Activity size={14} />, color: 'text-gray-600', bg: 'bg-gray-50', border: 'border-gray-100' }
 };
 
-import { ObservabilityAPI } from '../api/observability';
-import type { RagAlertDispatchResult, RagObservabilityAlert, RagObservabilitySummary } from '../api/observability';
-import { TraceAPI } from '../api/trace';
-import type { RagTraceRun } from '../api/trace';
+import { ObservabilityAPI } from '../../api/observability';
+import type { RagAlertDispatchResult, RagObservabilityAlert, RagObservabilitySummary } from '../../api/observability';
+import { TraceAPI } from '../../api/trace';
+import type { RagTraceRun } from '../../api/trace';
 
 interface ObservabilityViewProps {
   focusTraceId?: string | null;
