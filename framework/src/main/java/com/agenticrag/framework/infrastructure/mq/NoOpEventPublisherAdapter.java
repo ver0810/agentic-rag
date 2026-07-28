@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
  */
 @Slf4j
 @Component
-@ConditionalOnProperty(name = "agenticrag.mq.enabled", havingValue = "false")
+@ConditionalOnProperty(name = "agenticrag.mq.enabled", havingValue = "false", matchIfMissing = true)
 public class NoOpEventPublisherAdapter implements EventPublisherPort {
 
     @Override

@@ -1,0 +1,151 @@
+# 生产环境（prod）配置
+# 所有敏感信息和外部依赖地址均强制使用环境变量，不在配置文件中提供默认值。
+# 运行方式：
+#   ./mvnw spring-boot:run -pl bootstrap -Dspring.profiles.active=prod
+
+spring:
+  application:
+    name: agenticrag
+
+  servlet:
+    multipart:
+      max-file-size: ${MULTIPART_MAX_FILE_SIZE:50MB}
+      max-request-size: ${MULTIPART_MAX_REQUEST_SIZE:60MB}
+
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+  sql:
+    init:
+      mode: never
+
+  ai:
+    openai:
+      base-url: ${BASE_URL}
+      api-key: ${API_KEY}
+
+  data:
+    redis:
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT}
+      password: ${REDIS_PASSWORD}
+      database: ${REDIS_DATABASE}
+      timeout: ${REDIS_TIMEOUT:3000}
+      lettuce:
+        pool:
+          enabled: true
+          max-active: ${REDIS_POOL_MAX_ACTIVE:16}
+          max-idle: ${REDIS_POOL_MAX_IDLE:8}
+          min-idle: ${REDIS_POOL_MIN_IDLE:4}
+          max-wait: ${REDIS_POOL_MAX_WAIT:1000}
+
+rocketmq:
+  name-server: ${ROCKETMQ_NAMESRV}
+  producer:
+    group: ${ROCKETMQ_PRODUCER_GROUP:agenticrag-producer}
+
+server:
+  port: ${SERVER_PORT:8080}
+
+agenticrag:
+  parser:
+    python:
+      service-url: ${PYTHON_PARSER_SERVICE_URL}
+      timeout: ${PYTHON_PARSER_TIMEOUT:300000}
+      fallback-enabled: ${PYTHON_PARSER_FALLBACK:true}
+    pdf:
+      python:
+        command: ${PDF_PYTHON_COMMAND:python}
+        script: ${PDF_PYTHON_SCRIPT:scripts/pdf_pipeline/main.py}
+        render-dpi: ${PDF_RENDER_DPI:216}
+
+  auth:
+    jwt:
+      secret: ${JWT_SECRET}
+      access-expire-seconds: ${JWT_ACCESS_EXPIRE_SECONDS:7200}
+      refresh-expire-seconds: ${JWT_REFRESH_EXPIRE_SECONDS:604800}
+
+  ai:
+    default-provider: ${AI_DEFAULT_PROVIDER:openai}
+    providers:
+      openai:
+        base-url: ${OPENAI_BASE_URL:${BASE_URL}}
+        api-key: ${OPENAI_API_KEY:${API_KEY}}
+        chat-model: ${OPENAI_CHAT_MODEL}
+        embedding-model: ${OPENAI_EMBEDDING_MODEL}
+
+  embedding:
+    provider: ${EMBEDDING_PROVIDER}
+    base-url: ${EMBEDDING_BASE_URL}
+    api-key: ${EMBEDDING_API_KEY}
+    model: ${EMBEDDING_MODEL}
+
+  rag:
+    hybrid-enabled: true
+    default-top-k: 8
+    vector-top-k: 20
+    keyword-top-k: 15
+    similarity-threshold: 0.3
+    vector-weight: 0.7
+    keyword-weight: 0.3
+    rewrite-enabled: true
+    multi-query-enabled: ${RAG_MULTI_QUERY_ENABLED:false}
+    multi-query-count: ${RAG_MULTI_QUERY_COUNT:3}
+    parallel-retrieval-enabled: ${RAG_PARALLEL_RETRIEVAL_ENABLED:true}
+    context-expansion-enabled: ${RAG_CONTEXT_EXPANSION_ENABLED:false}
+    context-expansion-mode: ${RAG_CONTEXT_EXPANSION_MODE:window}
+    context-window-size: ${RAG_CONTEXT_WINDOW_SIZE:1}
+    self-rag-enabled: ${RAG_SELF_RAG_ENABLED:false}
+    rerank-enabled: true
+    rerank-threshold: ${RAG_RERANK_THRESHOLD:0.0}
+    reranker-type: ${RERANKER_TYPE:dashscope}
+    reranker-api-url: ${RERANKER_API_URL}
+    reranker-api-key: ${RERANKER_API_KEY:${EMBEDDING_API_KEY:${API_KEY}}}
+    reranker-model: ${RERANKER_MODEL:qwen3-rerank}
+    max-context-chunks: 8
+
+  observability:
+    chars-per-token: 4.0
+    cost:
+      chat-input-per-1k-tokens: 0.002
+      chat-output-per-1k-tokens: 0.008
+      embedding-per-1k-tokens: 0.0001
+    alerts:
+      minimum-sample-size: 5
+      consecutive-failures-threshold: 3
+      retrieval-success-drop-threshold: 0.15
+      model-error-rate-threshold: 0.20
+      model-error-rate-increase-threshold: 0.10
+      notifications-enabled: ${RAG_ALERT_NOTIFICATIONS_ENABLED:false}
+      webhook-url: ${RAG_ALERT_WEBHOOK_URL}
+      dispatch-interval-ms: 300000
+
+  rate-limit:
+    enabled: ${RATE_LIMIT_ENABLED:true}
+    default-capacity: ${RATE_LIMIT_DEFAULT_CAPACITY:60}
+    default-refill-per-minute: ${RATE_LIMIT_DEFAULT_REFILL:30}
+
+  mq:
+    enabled: ${MQ_ENABLED:true}
+
+  event:
+    ingestion:
+      topic: ${EVENT_INGESTION_TOPIC:rag-ingestion-topic}
+      consumer-group: ${EVENT_INGESTION_CG:rag-ingestion-cg}
+    evaluation:
+      topic: ${EVENT_EVALUATION_TOPIC:rag-evaluation-topic}
+      consumer-group: ${EVENT_EVALUATION_CG:rag-evaluation-cg}
+
+  ingestion:
+    poll-enabled: ${INGESTION_POLL_ENABLED:true}
+    poll-delay-ms: ${INGESTION_POLL_DELAY_MS:3000}
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method

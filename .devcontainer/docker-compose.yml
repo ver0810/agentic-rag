@@ -7,6 +7,11 @@ services:
     volumes:
       - ..:/workspaces/agentic-rag:cached
     command: sleep infinity
+    depends_on:
+      - postgres
+      - redis
+      - rocketmq-nameserver
+      - rocketmq-broker
     environment:
       # Database
       DB_URL: jdbc:postgresql://postgres:5432/agenticrag
@@ -15,8 +20,9 @@ services:
       # Redis
       REDIS_HOST: redis
       REDIS_PORT: 6379
-      # MQ disabled by default in dev; enable when you have RocketMQ available
-      MQ_ENABLED: "false"
+      # MQ enabled in devcontainer; RocketMQ services are defined below
+      MQ_ENABLED: "true"
+      ROCKETMQ_NAMESRV: rocketmq-nameserver:9876
       # JWT secret (development only — change in production)
       JWT_SECRET: dev-change-me-in-production-min-32-chars
     networks:
@@ -36,6 +42,11 @@ services:
       - ../resources/databases/init.sql:/docker-entrypoint-initdb.d/02-init.sql
     ports:
       - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agenticrag -d agenticrag"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     networks:
       - agenticrag
 
@@ -43,6 +54,41 @@ services:
     image: redis:7-alpine
     container_name: agenticrag-redis
     restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - agenticrag
+
+  rocketmq-nameserver:
+    image: apache/rocketmq:5.3.2
+    container_name: agenticrag-rocketmq-nameserver
+    restart: unless-stopped
+    command: sh mqnamesrv
+    ports:
+      - "9876:9876"
+    networks:
+      - agenticrag
+
+  rocketmq-broker:
+    image: apache/rocketmq:5.3.2
+    container_name: agenticrag-rocketmq-broker
+    restart: unless-stopped
+    depends_on:
+      - rocketmq-nameserver
+    environment:
+      NAMESRV_ADDR: rocketmq-nameserver:9876
+    command: sh mqbroker -n rocketmq-nameserver:9876 -c /home/rocketmq/rocketmq-5.3.2/conf/broker.conf
+    volumes:
+      - ./rocketmq/broker.conf:/home/rocketmq/rocketmq-5.3.2/conf/broker.conf
+    ports:
+      - "10909:10909"
+      - "10911:10911"
+      - "10912:10912"
     networks:
       - agenticrag
 

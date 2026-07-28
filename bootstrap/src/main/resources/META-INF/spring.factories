@@ -1,2 +1,5 @@
+org.springframework.boot.autoconfigure.AutoConfigurationImportFilter=\
+com.agenticrag.config.RocketMQAutoConfigurationImportFilter
+
 org.springframework.boot.env.EnvironmentPostProcessor=\
 com.agenticrag.config.DotenvEnvironmentPostProcessor

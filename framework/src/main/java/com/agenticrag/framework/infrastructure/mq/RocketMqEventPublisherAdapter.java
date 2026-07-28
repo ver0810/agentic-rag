@@ -15,7 +15,7 @@ import java.util.Map;
  */
 @Slf4j
 @Component
-@ConditionalOnProperty(name = "agenticrag.mq.enabled", havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(name = "agenticrag.mq.enabled", havingValue = "true", matchIfMissing = false)
 public class RocketMqEventPublisherAdapter implements EventPublisherPort {
 
     private final RocketMQTemplate rocketMQTemplate;

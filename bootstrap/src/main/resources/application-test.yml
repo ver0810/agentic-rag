@@ -1,0 +1,78 @@
+# 测试环境（test）配置
+# 默认使用 H2 内存数据库，关闭外部依赖（Redis/MQ/Python parser 按需保留）。
+# 运行方式：
+#   ./mvnw test -Dspring.profiles.active=test
+# 或本地启动：
+#   ./mvnw spring-boot:run -pl bootstrap -Dspring.profiles.active=test
+
+spring:
+  application:
+    name: agenticrag-test
+
+  datasource:
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE;MODE=PostgreSQL
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+
+  sql:
+    init:
+      mode: never
+
+  ai:
+    openai:
+      base-url: ${BASE_URL}
+      api-key: ${API_KEY}
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      database: ${REDIS_DATABASE:0}
+      timeout: ${REDIS_TIMEOUT:3000}
+      lettuce:
+        pool:
+          enabled: true
+          max-active: 4
+          max-idle: 2
+          min-idle: 0
+          max-wait: 500
+
+server:
+  port: 8080
+
+agenticrag:
+  auth:
+    jwt:
+      secret: ${JWT_SECRET:test-jwt-secret-must-be-at-least-32-characters}
+
+  ai:
+    default-provider: ${AI_DEFAULT_PROVIDER:openai}
+    providers:
+      openai:
+        base-url: ${OPENAI_BASE_URL:${BASE_URL}}
+        api-key: ${OPENAI_API_KEY:${API_KEY}}
+        chat-model: ${OPENAI_CHAT_MODEL:deepseek-chat}
+        embedding-model: ${OPENAI_EMBEDDING_MODEL:}
+
+  embedding:
+    provider: ${EMBEDDING_PROVIDER:openai}
+    base-url: ${EMBEDDING_BASE_URL:${BASE_URL}}
+    api-key: ${EMBEDDING_API_KEY:${API_KEY}}
+    model: ${EMBEDDING_MODEL:}
+
+  parser:
+    python:
+      service-url: ${PYTHON_PARSER_SERVICE_URL:http://localhost:8000}
+      timeout: ${PYTHON_PARSER_TIMEOUT:300000}
+      fallback-enabled: ${PYTHON_PARSER_FALLBACK:false}
+
+  rate-limit:
+    enabled: ${RATE_LIMIT_ENABLED:false}
+
+  mq:
+    enabled: false
+
+  ingestion:
+    poll-enabled: false

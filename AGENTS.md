@@ -75,7 +75,9 @@ agenticrag/                           multi-module Maven (Java 17, Spring Boot 3
 │       │       ├── memory/            chat memory persistence
 │       │       └── ratelimit/         rate limiter
 │       ├── main/resources/
-│       │   ├── application.yml        all config (datasource, AI providers, RAG params, MQ, observability)
+│       │   ├── application.yml        default / dev profile config (datasource, AI providers, RAG params, MQ, observability)
+│       │   ├── application-test.yml   test profile: H2 in-memory DB, external services disabled
+│       │   ├── application-prod.yml     prod profile: secrets & endpoints via env vars only
 │       │   ├── META-INF/spring.factories  registers DotenvEnvironmentPostProcessor
 │       │   └── rag-eval/sample-template.json  default eval dataset
 │       └── test/java/com/agenticrag/
@@ -235,6 +237,8 @@ A VS Code Dev Container configuration is provided under `.devcontainer/`. It inc
 - Java 21 + Maven + Node.js 20 + Python 3.13
 - PostgreSQL 15 with `pgvector` extension
 - Redis
+- RocketMQ (NameServer + Broker) for async document ingestion
+- The Python doc-parser service is installed in a venv by `post-create.sh`
 
 To use it:
 
@@ -245,7 +249,7 @@ To use it:
    cp .env.example .env
    # edit .env with BASE_URL, API_KEY, EMBEDDING_API_KEY, etc.
    ```
-4. PostgreSQL and Redis are already running as sibling containers; the database is initialized with `resources/databases/scheme.sql` and `init.sql` automatically.
+4. PostgreSQL, Redis and RocketMQ are already running as sibling containers; the database is initialized with `resources/databases/scheme.sql` and `init.sql` automatically. `MQ_ENABLED` is set to `true` in the Dev Container so async ingestion is available.
 5. Start the backend:
    ```bash
    ./mvnw spring-boot:run -pl bootstrap
@@ -264,11 +268,12 @@ To use it:
 ### Manual setup
 
 1. Create PostgreSQL database and run `resources/databases/scheme.sql` then `resources/databases/init.sql`
-2. Copy `.env` to project root (auto-loaded by `DotenvEnvironmentPostProcessor`):
+2. Copy `.env` to project root (auto-loaded by `DotenvEnvironmentPostProcessor`, which searches upward from the current working directory):
    - `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` for PostgreSQL
    - `BASE_URL` + `API_KEY` for OpenAI-compatible chat
    - `EMBEDDING_*` for embedding provider (default: DashScope/Qwen)
    - `JWT_SECRET` for auth tokens
+   - Optional: `MQ_ENABLED=true` and `ROCKETMQ_NAMESRV` for RocketMQ async ingestion
 3. `./mvnw spring-boot:run -pl bootstrap`
 
 Default admin login: `admin` / `admin`.
@@ -297,7 +302,7 @@ Default admin login: `admin` / `admin`.
 
 - `$ { }` patterns in README are Vite interpolation placeholders, not env vars — do not edit them.
 - `.env` is gitignored alongside `.m2repo/` and `artifacts/`.
-- RocketMQ is required for ingestion; disable via `RAG_INGESTION_TOPIC` if testing without async ingestion.
-- Dev Container configuration is available under `.devcontainer/` (Dockerfile + docker-compose with PostgreSQL/pgvector and Redis). Docker Compose for standalone deployment is reserved for a later phase.
+- RocketMQ is optional for async ingestion; it is disabled by default (`agenticrag.mq.enabled=false` / `MQ_ENABLED=false`). The `RocketMQAutoConfiguration` is filtered out via `RocketMQAutoConfigurationImportFilter` when MQ is disabled, so the listener container and default producer are not created. Ingestion falls back to the `DocumentIngestionWorker` polling task.
+- Dev Container configuration is available under `.devcontainer/` (Dockerfile + docker-compose with PostgreSQL/pgvector, Redis and RocketMQ). Docker Compose for standalone deployment is reserved for a later phase.
 - Python models (ONNX) are large and not committed — auto-downloaded on first start.
 - Eval output goes to `artifacts/rag-eval/` (PowerShell) or `artifacts/ragas-eval/` (Python).
