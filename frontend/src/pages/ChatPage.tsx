@@ -2,29 +2,29 @@ import { Suspense, useEffect, useRef, useState, type FormEvent, memo, useCallbac
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { ArrowDown } from 'lucide-react';
-import { ChatAPI, type Message, type MessageMetadata } from '../../api/chat';
-import { FeedbackAPI } from '../../api/feedback';
-import { KnowledgeAPI, type KnowledgeBase, type RagCitation } from '../../api/knowledge';
-import ChatSidebar from './ChatSidebar';
-import ChatHeader from './ChatHeader';
-import ChatContent from './ChatContent';
-import ChatComposer from './ChatComposer';
-import CitationPanel from './CitationPanel';
+import { FeedbackAPI } from '../api/feedback';
+import { KnowledgeAPI, type KnowledgeBase, type RagCitation } from '../api/knowledge';
+import ChatSidebar from '../features/chat/ChatSidebar';
+import ChatHeader from '../features/chat/ChatHeader';
+import ChatContent from '../features/chat/ChatContent';
+import ChatComposer from '../features/chat/ChatComposer';
+import CitationPanel from '../features/chat/CitationPanel';
+import { useChatSessions } from '../features/chat/useChatSessions';
+import { useChatStream } from '../features/chat/useChatStream';
 import type {
   AiSettings,
-  ChatSessionItem,
   ConfiguredModelOption,
   ObservabilityTab,
   SidebarTab,
-} from './types';
-import { clearAuth } from '../../utils/auth';
+} from '../features/chat/types';
+import { clearAuth } from '../utils/auth';
 
 // Lazy components for better code splitting
-const AddModelModal = lazy(() => import('../AddModelModal'));
-const AddKbModal = lazy(() => import('../AddKbModal'));
-const KnowledgeBaseView = lazy(() => import('../KnowledgeBaseView'));
-const ObservabilityView = lazy(() => import('../ObservabilityView'));
-const EvalView = lazy(() => import('../EvalView'));
+const AddModelModal = lazy(() => import('../features/settings/AddModelModal'));
+const AddKbModal = lazy(() => import('../features/knowledge/AddKbModal'));
+const KnowledgeBaseView = lazy(() => import('../features/knowledge/KnowledgeBaseView'));
+const ObservabilityView = lazy(() => import('../features/observability/ObservabilityView'));
+const EvalView = lazy(() => import('../features/eval/EvalView'));
 
 // Memoized sub-components to prevent unnecessary re-renders
 const MemoizedChatSidebar = memo(ChatSidebar);
@@ -33,11 +33,8 @@ const MemoizedChatContent = memo(ChatContent);
 const MemoizedChatComposer = memo(ChatComposer);
 const MemoizedCitationPanel = memo(CitationPanel);
 
-export default function ChatInterface() {
-  const [messages, setMessages] = useState<Message[]>([]);
+export default function ChatPage() {
   const [input, setInput] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
-  const [isLoadingMessages, setIsLoadingMessages] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [showModelMenu, setShowModelMenu] = useState(false);
@@ -47,8 +44,6 @@ export default function ChatInterface() {
   const [showAddKbModal, setShowAddKbModal] = useState(false);
   const [aiSettings, setAiSettings] = useState<AiSettings | null>(null);
   const [configuredModels, setConfiguredModels] = useState<ConfiguredModelOption[]>([]);
-  const [currentSessionId, setCurrentSessionId] = useState<string | null>(null);
-  const [recentChats, setRecentChats] = useState<ChatSessionItem[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [activeMenuSessionId, setActiveMenuSessionId] = useState<string | null>(null);
   const [editingSessionId, setEditingSessionId] = useState<string | null>(null);
@@ -68,9 +63,37 @@ export default function ChatInterface() {
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const abortControllerRef = useRef<AbortController | null>(null);
-  const isSubmittingRef = useRef(false);
   const navigate = useNavigate();
+
+  const handleUnauthorized = useCallback(() => {
+    clearAuth();
+    navigate('/login');
+  }, [navigate]);
+
+  const {
+    recentChats,
+    currentSessionId,
+    setCurrentSessionId,
+    fetchSessions,
+    startNewChat,
+    adoptSession,
+    renameSession,
+    deleteSession,
+  } = useChatSessions({ onError: setError });
+
+  const {
+    messages,
+    isLoading,
+    isLoadingMessages,
+    loadMessages,
+    send,
+    stop,
+    reset: resetMessages,
+  } = useChatStream({
+    onSessionCreated: adoptSession,
+    onUnauthorized: handleUnauthorized,
+    onError: setError,
+  });
 
   const handleScroll = useCallback(() => {
     if (scrollContainerRef.current) {
@@ -89,17 +112,6 @@ export default function ChatInterface() {
     return userStr ? JSON.parse(userStr) : null;
   }, []);
 
-  const parseMessageMetadata = useCallback((metadataJson?: string) => {
-    if (!metadataJson) {
-      return {};
-    }
-    try {
-      return JSON.parse(metadataJson) as MessageMetadata;
-    } catch {
-      return {};
-    }
-  }, []);
-
   const fetchAiSettings = useCallback(async () => {
     try {
       const response = await axios.get('/user/ai-settings');
@@ -115,21 +127,6 @@ export default function ChatInterface() {
       setConfiguredModels(response.data);
     } catch (err) {
       console.error('Failed to fetch configured AI models', err);
-    }
-  }, []);
-
-  const fetchSessions = useCallback(async () => {
-    try {
-      const response = await ChatAPI.getSessions();
-      setRecentChats(
-        response.data.map((item) => ({
-          sessionId: item.conversationId,
-          chatTitle: item.title,
-        })),
-      );
-    } catch (err) {
-      console.error('Failed to fetch sessions', err);
-      setError('Failed to load sessions');
     }
   }, []);
 
@@ -160,12 +157,6 @@ export default function ChatInterface() {
   }, [user, fetchBootstrapData]);
 
   useEffect(() => {
-    return () => {
-      abortControllerRef.current?.abort();
-    };
-  }, []);
-
-  useEffect(() => {
     if (isLoading) {
       messagesEndRef.current?.scrollIntoView({ behavior: 'auto' });
     } else {
@@ -183,50 +174,13 @@ export default function ChatInterface() {
     }
   }, [messages, highlightedTraceId]);
 
-  const fetchMessages = useCallback(async (sessionId: string) => {
-    setIsLoadingMessages(true);
-    setError(null);
-    try {
-      const response = await ChatAPI.getMessages(sessionId);
-      setMessages(
-        response.data.map((msg) => {
-          const metadata = parseMessageMetadata(msg.metadataJson);
-          return {
-            role: msg.role,
-            content: msg.content,
-            sourceType: metadata.sourceType,
-            scene: metadata.scene,
-            kbId: metadata.kbId,
-            traceId: metadata.traceId,
-            rewrittenQuery: metadata.rewrittenQuery,
-            citations: metadata.citations,
-            retrievedChunks: metadata.retrievedChunks,
-            verification: metadata.verification,
-          };
-        }) as Message[],
-      );
-    } catch (err) {
-      console.error('Failed to fetch messages', err);
-      setError('Failed to load messages');
-    } finally {
-      setIsLoadingMessages(false);
-    }
-  }, [parseMessageMetadata]);
-
-  const handleCreateSession = useCallback(async () => {
-    try {
-      const response = await ChatAPI.newSession();
-      setCurrentSessionId(response.data.sessionId);
-      setMessages([]);
-      setInput('');
-      setActiveKb(null);
-      setSidebarTab('chats');
-      await fetchSessions();
-    } catch (err) {
-      console.error('Failed to create new session', err);
-      setError('Failed to create new session');
-    }
-  }, [fetchSessions]);
+  const handleCreateSession = useCallback(() => {
+    startNewChat();
+    resetMessages();
+    setInput('');
+    setActiveKb(null);
+    setSidebarTab('chats');
+  }, [startNewChat, resetMessages]);
 
   const handleSwitchSession = useCallback((sessionId: string) => {
     if (sessionId === currentSessionId) {
@@ -237,8 +191,8 @@ export default function ChatInterface() {
     setFocusedTraceId(null);
     setHighlightedTraceId(null);
     setCurrentSessionId(sessionId);
-    void fetchMessages(sessionId);
-  }, [currentSessionId, fetchMessages]);
+    void loadMessages(sessionId);
+  }, [currentSessionId, setCurrentSessionId, loadMessages]);
 
   const handleStartRename = useCallback((sessionId: string, currentTitle: string) => {
     setEditingSessionId(sessionId);
@@ -252,35 +206,28 @@ export default function ChatInterface() {
 
     if (nextTitle && nextTitle !== currentTitle) {
       try {
-        await ChatAPI.renameSession(sessionId, nextTitle);
-        await fetchSessions();
-      } catch (err) {
-        console.error('Failed to rename session', err);
-        setError('Failed to rename session');
+        await renameSession(sessionId, nextTitle);
+      } catch {
       }
     }
 
     setEditingSessionId(null);
-  }, [editingTitle, recentChats, fetchSessions]);
+  }, [editingTitle, recentChats, renameSession]);
 
   const handleDeleteSession = useCallback(async (sessionId: string) => {
     if (!window.confirm('Are you sure you want to delete this chat?')) {
       return;
     }
     try {
-      await ChatAPI.deleteSession(sessionId);
+      await deleteSession(sessionId);
       if (currentSessionId === sessionId) {
-        setCurrentSessionId(null);
-        setMessages([]);
+        resetMessages();
       }
-      await fetchSessions();
-    } catch (err) {
-      console.error('Failed to delete session', err);
-      setError('Failed to delete session');
+    } catch {
     } finally {
       setActiveMenuSessionId(null);
     }
-  }, [currentSessionId, fetchSessions]);
+  }, [deleteSession, currentSessionId, resetMessages]);
 
   const handleDeleteKb = useCallback(async (id: string) => {
     if (!window.confirm('Are you sure you want to delete this Knowledge Base?')) {
@@ -329,96 +276,18 @@ export default function ChatInterface() {
 
   const handleSubmit = useCallback(async (event: FormEvent) => {
     event.preventDefault();
-    if (!input.trim() || isSubmittingRef.current) {
+    const nextInput = input.trim();
+    if (!nextInput) {
       return;
     }
-
-    isSubmittingRef.current = true;
-    const nextInput = input;
-    setMessages((prev) => [
-      ...prev,
-      {
-        role: 'user',
-        content: nextInput,
-        sourceType: selectedKbId ? 'rag' : 'chat',
-        scene: selectedKbId ? 'rag_qa' : undefined,
-        kbId: selectedKbId ?? undefined,
-      },
-      { role: 'assistant', content: '' },
-    ]);
     setInput('');
-    setIsLoading(true);
-
-    const abortController = new AbortController();
-    abortControllerRef.current = abortController;
-
-    try {
-      let sessionId = currentSessionId;
-      let isNewSession = false;
-
-      if (!sessionId) {
-        const response = await ChatAPI.newSession();
-        sessionId = response.data.sessionId;
-        setCurrentSessionId(sessionId);
-        isNewSession = true;
-        await fetchSessions();
-      }
-
-      await ChatAPI.streamChat(
-        nextInput,
-        sessionId,
-        selectedKbId ? 'rag_qa' : undefined,
-        selectedKbId ?? undefined,
-        (accumulatedContent, metadata, verification) => {
-          setMessages((prev) => {
-            const next = [...prev];
-            const lastMessage = next[next.length - 1];
-            next[next.length - 1] = {
-              ...lastMessage,
-              content: accumulatedContent,
-              sourceType: metadata?.sourceType ?? lastMessage.sourceType,
-              scene: metadata?.scene ?? lastMessage.scene,
-              kbId: metadata?.kbId ?? lastMessage.kbId,
-              traceId: metadata?.traceId ?? lastMessage.traceId,
-              rewrittenQuery: metadata?.rewrittenQuery ?? lastMessage.rewrittenQuery,
-              citations: metadata?.citations ?? lastMessage.citations,
-              retrievedChunks: metadata?.retrievedChunks ?? lastMessage.retrievedChunks,
-              verification: verification ?? lastMessage.verification,
-            };
-            return next;
-          });
-        },
-        abortController.signal,
-      );
-
-      if (isNewSession) {
-        await fetchSessions();
-      }
-    } catch (err: unknown) {
-      if (err instanceof DOMException && err.name === 'AbortError') {
-        return;
-      }
-      const message = err instanceof Error ? err.message : String(err ?? 'Unknown error');
-      console.error('Error:', message);
-      if (message === 'Unauthorized') {
-        clearAuth();
-        navigate('/login');
-        return;
-      }
-      setMessages((prev) => {
-        const next = [...prev];
-        next[next.length - 1] = {
-          ...next[next.length - 1],
-          content: message || 'Error: Failed to get response.',
-        };
-        return next;
-      });
-    } finally {
-      setIsLoading(false);
-      abortControllerRef.current = null;
-      isSubmittingRef.current = false;
-    }
-  }, [input, currentSessionId, selectedKbId, fetchSessions, navigate]);
+    await send({
+      message: nextInput,
+      conversationId: currentSessionId,
+      scene: selectedKbId ? 'rag_qa' : undefined,
+      kbId: selectedKbId ?? undefined,
+    });
+  }, [input, currentSessionId, selectedKbId, send]);
 
   const openSettingsModal = useCallback(() => {
     setShowAddModal(true);
@@ -464,8 +333,8 @@ export default function ChatInterface() {
     setFocusedTraceId(null);
     setCurrentSessionId(conversationId);
     setHighlightedTraceId(traceId ?? null);
-    await fetchMessages(conversationId);
-  }, [fetchMessages]);
+    await loadMessages(conversationId);
+  }, [setCurrentSessionId, loadMessages]);
 
   const handleSubmitFeedback = useCallback(async (payload: {
     traceId: string;
@@ -592,7 +461,7 @@ export default function ChatInterface() {
           onSelectSceneKb={selectSceneKb}
         />
 
-        <div 
+        <div
           ref={scrollContainerRef}
           onScroll={handleScroll}
           className="flex-1 overflow-y-auto scrollbar-hide pt-4 relative"
@@ -638,14 +507,20 @@ export default function ChatInterface() {
         </div>
 
         {sidebarTab !== 'observability' && !activeKb ? (
-          <MemoizedChatComposer input={input} isLoading={isLoading} onInputChange={setInput} onSubmit={handleSubmit} />
+          <MemoizedChatComposer
+            input={input}
+            isLoading={isLoading}
+            onInputChange={setInput}
+            onSubmit={handleSubmit}
+            onStop={stop}
+          />
         ) : null}
       </main>
 
-      <MemoizedCitationPanel 
-        isOpen={showCitationPanel} 
-        onClose={() => setShowCitationPanel(false)} 
-        citations={activeCitations} 
+      <MemoizedCitationPanel
+        isOpen={showCitationPanel}
+        onClose={() => setShowCitationPanel(false)}
+        citations={activeCitations}
       />
     </div>
   );

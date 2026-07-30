@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { X, Loader2, Database, AlertCircle } from 'lucide-react';
-import { KnowledgeAPI } from '../api/knowledge';
+import { KnowledgeAPI } from '../../api/knowledge';
 
 interface AddKbModalProps {
   isOpen: boolean;

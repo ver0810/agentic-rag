@@ -81,20 +81,6 @@ COMMENT ON COLUMN t_conversation.create_time IS '创建时间';
 COMMENT ON COLUMN t_conversation.update_time IS '更新时间';
 COMMENT ON COLUMN t_conversation.deleted IS '是否删除 0：正常 1：删除';
 
-CREATE TABLE t_conversation_summary
-(
-    id              VARCHAR(20) NOT NULL PRIMARY KEY,
-    conversation_id VARCHAR(20) NOT NULL,
-    user_id         VARCHAR(20) NOT NULL,
-    last_message_id VARCHAR(20) NOT NULL,
-    content         TEXT        NOT NULL,
-    create_time     TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    update_time     TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    deleted         SMALLINT  DEFAULT 0
-);
-CREATE INDEX idx_conv_user ON t_conversation_summary (conversation_id, user_id);
-COMMENT ON TABLE t_conversation_summary IS '会话摘要表（与消息表分离存储）';
-
 CREATE TABLE t_message
 (
     id                VARCHAR(20) NOT NULL PRIMARY KEY,
@@ -104,31 +90,16 @@ CREATE TABLE t_message
     content           TEXT        NOT NULL,
     thinking_content  TEXT,
     thinking_duration INTEGER,
+    metadata_json     TEXT,
+    status            VARCHAR(16) DEFAULT 'complete',
     create_time       TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     update_time       TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     deleted           SMALLINT  DEFAULT 0
 );
 CREATE INDEX idx_conversation_user_time ON t_message (conversation_id, user_id, create_time);
-CREATE INDEX idx_conversation_summary ON t_message (conversation_id, user_id, create_time);
 COMMENT ON TABLE t_message IS '会话消息记录表';
-
-CREATE TABLE t_message_feedback
-(
-    id              VARCHAR(20) NOT NULL PRIMARY KEY,
-    message_id      VARCHAR(20) NOT NULL,
-    conversation_id VARCHAR(20) NOT NULL,
-    user_id         VARCHAR(20) NOT NULL,
-    vote            SMALLINT    NOT NULL,
-    reason          VARCHAR(255),
-    comment         VARCHAR(1024),
-    create_time     TIMESTAMP   NOT NULL,
-    update_time     TIMESTAMP   NOT NULL,
-    deleted         SMALLINT    NOT NULL DEFAULT 0,
-    CONSTRAINT uk_msg_user UNIQUE (message_id, user_id)
-);
-CREATE INDEX idx_conversation_id ON t_message_feedback (conversation_id);
-CREATE INDEX idx_user_id ON t_message_feedback (user_id);
-COMMENT ON TABLE t_message_feedback IS '会话消息反馈表';
+COMMENT ON COLUMN t_message.metadata_json IS '扩展元数据JSON（引用、traceId等）';
+COMMENT ON COLUMN t_message.status IS '消息状态 complete：完成 aborted：中断 error：错误';
 
 CREATE TABLE t_sample_question
 (

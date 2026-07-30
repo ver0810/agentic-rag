@@ -25,3 +25,7 @@ pip install -e ".[dev]"
 
 cd /workspaces/agentic-rag
 echo "[post-create] Done. Copy .env.example to .env and fill in your AI API keys to run the app."
+
+
+# 关键：每次容器创建后自动修正权限
+sudo chown -R $(id -u):$(id -g) /home/vscode/.local/share/opencode /home/vscode/.config/opencode

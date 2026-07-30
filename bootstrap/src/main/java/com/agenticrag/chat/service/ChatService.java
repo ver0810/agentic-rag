@@ -1,6 +1,7 @@
 package com.agenticrag.chat.service;
 
 import com.agenticrag.chat.dto.ChatEvent;
+import com.agenticrag.chat.dto.ChatQueryRequest;
 import com.agenticrag.chat.dto.ChatResult;
 import com.agenticrag.user.dao.entity.ConversationEntity;
 import com.agenticrag.user.dao.entity.MessageEntity;
@@ -9,7 +10,8 @@ import reactor.core.publisher.Flux;
 import java.util.List;
 
 /**
- * 聊天服务接口，提供会话管理、消息查询、对话及流式对话功能。
+ * 聊天服务接口，提供会话管理、消息查询、结构化问答及流式问答功能。
+ * conversationId 为空时由实现懒创建会话。
  */
 public interface ChatService {
 
@@ -19,13 +21,9 @@ public interface ChatService {
 
     void renameSession(String conversationId, String title, String userId);
 
-    String createSession(String userId);
-
     void deleteSession(String sessionId, String userId);
 
-    String chat(String message, String scene, String kbId, String userId, String conversationId);
+    ChatResult query(ChatQueryRequest request, String userId);
 
-    ChatResult query(String message, String scene, String kbId, String userId, String conversationId);
-
-    Flux<ChatEvent> stream(String message, String scene, String kbId, String userId, String conversationId);
+    Flux<ChatEvent> stream(ChatQueryRequest request, String userId);
 }

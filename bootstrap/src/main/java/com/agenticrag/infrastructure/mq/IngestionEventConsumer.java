@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 
 @Slf4j
 @Component
-@ConditionalOnProperty(name = "agenticrag.mq.enabled", havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(name = "agenticrag.mq.enabled", havingValue = "true", matchIfMissing = false)
 @RocketMQMessageListener(
         topic = "${EVENT_INGESTION_TOPIC:rag-ingestion-topic}",
         consumerGroup = "${EVENT_INGESTION_CG:rag-ingestion-cg}")

@@ -1,3 +1,7 @@
+# 默认 / 开发环境（dev）配置
+# 如无 active profile，Spring Boot 会加载此文件。
+# test / prod 配置分别见 application-test.yml / application-prod.yml。
+
 jasypt:
   encryptor:
     password: ${JASYPT_ENCRYPTOR_PASSWORD:change-me-in-production}
@@ -348,7 +352,7 @@ agenticrag:
 
     # MQ 事件配置
     mq:
-      enabled: ${MQ_ENABLED:true}
+      enabled: ${MQ_ENABLED:false}
     event:
       ingestion:
         topic: ${EVENT_INGESTION_TOPIC:rag-ingestion-topic}

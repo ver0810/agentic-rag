@@ -145,8 +145,13 @@ public class UserAiProviderConfigServiceImpl
         if (StringUtils.hasText(request.getApiKey())) {
             UserAiProviderConfigEntity existingConfig = findByUserIdAndProvider(userId, request.getProvider());
             String normalizedApiKey = request.getApiKey().trim();
-            if (existingConfig == null || !normalizedApiKey.equals(existingConfig.getApiKey())) {
+            if (existingConfig == null) {
                 saveApiKey(userId, request.getProvider(), normalizedApiKey);
+            } else {
+                String storedPlainKey = apiKeyEncryptor.decrypt(existingConfig.getApiKey());
+                if (!normalizedApiKey.equals(storedPlainKey)) {
+                    saveApiKey(userId, request.getProvider(), normalizedApiKey);
+                }
             }
         }
 

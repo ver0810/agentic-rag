@@ -17,20 +17,30 @@ import java.util.*;
 
 /**
  * Load optional .env from the project root for local development.
+ * <p>
+ * The search starts from the JVM's current working directory and walks up to the
+ * filesystem root, so running a sub-module (e.g. from {@code bootstrap/}) or a
+ * packaged artifact still finds the project-root {@code .env} file.
+ * <p>
+ * The dotenv property source is placed after the system environment property
+ * source, so real environment variables (e.g. set by docker-compose) take
+ * precedence over {@code .env}, while {@code .env} takes precedence over
+ * application.yml defaults.
  */
 public class DotenvEnvironmentPostProcessor  implements EnvironmentPostProcessor, Ordered {
 
     private static final String PROPERTY_SOURCE_NAME = "dotenv";
-    private static final Path DOTENV_PATH = Path.of(".env");
+    private static final int ORDER = Ordered.HIGHEST_PRECEDENCE + 1;
 
 
     @Override
     public void postProcessEnvironment(ConfigurableEnvironment environment, SpringApplication application) {
-        if (!Files.isRegularFile(DOTENV_PATH)) {
+        Path dotenvPath = resolveDotenvPath();
+        if (!Files.isRegularFile(dotenvPath)) {
             return;
         }
 
-        Map<String, Object> properties = loadDotenv(DOTENV_PATH);
+        Map<String, Object> properties = loadDotenv(dotenvPath);
         if (properties.isEmpty()) {
             return;
         }
@@ -38,11 +48,29 @@ public class DotenvEnvironmentPostProcessor  implements EnvironmentPostProcessor
         MutablePropertySources propertySources = environment.getPropertySources();
         MapPropertySource propertySource = new MapPropertySource(PROPERTY_SOURCE_NAME, properties);
 
-        if (propertySource.containsProperty(StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME)) {
+        if (propertySources.contains(StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME)) {
             propertySources.addAfter(StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME, propertySource);
-            return;
+        } else {
+            propertySources.addFirst(propertySource);
         }
-        propertySources.addFirst(propertySource);
+    }
+
+    /**
+     * Resolve the path to the .env file.
+     * Walks up from the current working directory until an existing .env file
+     * is found. If none is found, falls back to the original relative
+     * {@code .env} in the current working directory.
+     */
+    private static Path resolveDotenvPath() {
+        Path current = Path.of("").toAbsolutePath();
+        while (current != null) {
+            Path candidate = current.resolve(".env");
+            if (Files.isRegularFile(candidate)) {
+                return candidate;
+            }
+            current = current.getParent();
+        }
+        return Path.of(".env");
     }
 
     private Map<String, Object> loadDotenv(Path dotenvPath) {
@@ -79,7 +107,7 @@ public class DotenvEnvironmentPostProcessor  implements EnvironmentPostProcessor
 
     @Override
     public int getOrder() {
-        return Ordered.HIGHEST_PRECEDENCE;
+        return ORDER;
     }
 
 

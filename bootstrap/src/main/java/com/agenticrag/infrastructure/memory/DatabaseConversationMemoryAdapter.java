@@ -28,6 +28,8 @@ public class DatabaseConversationMemoryAdapter implements ConversationMemoryPort
                 new LambdaQueryWrapper<MessageEntity>()
                         .eq(MessageEntity::getConversationId, conversationId)
                         .eq(MessageEntity::getDeleted, 0)
+                        .and(wrapper -> wrapper.ne(MessageEntity::getStatus, "error")
+                                .or().isNull(MessageEntity::getStatus))
                         .orderByDesc(MessageEntity::getCreateTime)
                         .last("limit " + limit)
         );

@@ -114,6 +114,7 @@ const AddModelModal: React.FC<AddModelModalProps> = ({ isOpen, onClose, onSucces
         setAvailableModels(response.data)
         setSelectedChatModel(response.data.chatModels[0]?.modelCode || '')
         setSelectedEmbeddingModel(response.data.embeddingModels[0]?.modelCode || '')
+        setApiKey('') // 已通过 verify 保存，最终 save 不需要再带 key
         setStep('select')
       }
     } catch (err: any) {

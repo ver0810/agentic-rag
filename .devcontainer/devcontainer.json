@@ -7,7 +7,9 @@
 
 	"features": {
 		"ghcr.io/devcontainers/features/java:1": {
-			"version": 21
+			"version": 21,
+			"installMaven": true,
+			"mavenVersion": "3.9.9"
 		},
 		"ghcr.io/meaningful-ooo/devcontainer-features/fish:2": {},
 		"ghcr.io/jsburckhardt/devcontainer-features/opencode:1": {}
@@ -34,5 +36,12 @@
 		}
 	},
 
-	"remoteUser": "vscode"
+	"remoteUser": "vscode",
+
+	"mounts": [
+		// 持久化 opencode 会话数据（最关键）
+		"source=opencode-data,target=/home/vscode/.local/share/opencode,type=volume",
+		// 持久化 opencode 配置（可选，如果你不想每次重新配置）
+		"source=opencode-config,target=/home/vscode/.config/opencode,type=volume"
+	]
 }

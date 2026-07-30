@@ -1,8 +1,9 @@
-import { AlertCircle, Bot, Bug, CheckCircle2, Copy, FileText, Mail, Map, Search, ThumbsDown, ThumbsUp, User } from 'lucide-react';
-import type { RefObject } from 'react';
-import MessageContent from '../MessageContent';
+import { AlertCircle, Bot, Bug, CheckCircle2, Copy, FileText, Mail, Map, OctagonPause, Search, ThumbsDown, ThumbsUp, User } from 'lucide-react';
+import { lazy, Suspense, type RefObject } from 'react';
 import type { Message } from '../../api/chat';
 import type { RagCitation } from '../../api/knowledge';
+
+const MessageContent = lazy(() => import('./MessageContent'));
 
 interface ChatContentProps {
   isLoadingMessages: boolean;
@@ -111,9 +112,25 @@ export default function ChatContent({
                         <div className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce" />
                       </div>
                   ) : (
-                    <MessageContent content={message.content} />
+                    <Suspense fallback={<div className="h-6 w-24 bg-gray-100 rounded animate-pulse" />}>
+                      <MessageContent content={message.content} />
+                    </Suspense>
                   )}
                   </div>
+
+                  {message.role === 'assistant' && message.status === 'aborted' ? (
+                    <div className="flex items-center gap-1 mt-1 px-1 text-[10px] text-gray-400">
+                      <OctagonPause size={10} />
+                      <span>Stopped</span>
+                    </div>
+                  ) : null}
+
+                  {message.role === 'assistant' && message.status === 'error' ? (
+                    <div className="flex items-center gap-1 mt-1 px-1 text-[10px] text-red-500">
+                      <AlertCircle size={10} />
+                      <span>Failed to generate</span>
+                    </div>
+                  ) : null}
 
                   {message.traceId ? (
                     <div className="flex flex-wrap gap-2 mt-1 px-1">

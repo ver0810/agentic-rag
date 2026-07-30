@@ -12,8 +12,8 @@ import {
   CheckCircle2,
   Clock
 } from 'lucide-react';
-import { KnowledgeAPI } from '../api/knowledge';
-import type { IngestionTask, KnowledgeBase, KnowledgeDocument } from '../api/knowledge';
+import { KnowledgeAPI } from '../../api/knowledge';
+import type { IngestionTask, KnowledgeBase, KnowledgeDocument } from '../../api/knowledge';
 
 interface KnowledgeBaseViewProps {
   kb: KnowledgeBase;
