@@ -179,8 +179,8 @@ agenticrag/                           multi-module Maven (Java 17, Spring Boot 3
 ├── artifacts/                        gitignored; eval report output (rag-eval/, ragas-eval/)
 └── docs/
     ├── chat.png & upload.png         screenshots
-    ├── DEEPDOC_DESIGN.md
-    └── DOCUMENT_PARSER_OPTIMIZATION_PLAN.md
+    ├── [已弃用]_DEEPDOC_DESIGN.md
+    └── [已弃用]_DOCUMENT_PARSER_OPTIMIZATION_PLAN.md
 ```
 
 ## Developer commands
