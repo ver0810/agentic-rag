@@ -71,9 +71,10 @@ public class IngestionPipelineExecutor {
         String nodeRecordId = null;
         long start = System.nanoTime();
         if (taskId != null) {
-            IngestionTaskEntity task = new IngestionTaskEntity();
-            task.setId(taskId);
-            nodeRecordId = ingestionTaskService.startTaskNode(task, node.name(), order, node.name() + " started");
+            IngestionTaskEntity task = ingestionTaskMapper.selectById(taskId);
+            if (task != null) {
+                nodeRecordId = ingestionTaskService.startTaskNode(task, node.name(), order, node.name() + " started");
+            }
         }
         try {
             node.execute(context);

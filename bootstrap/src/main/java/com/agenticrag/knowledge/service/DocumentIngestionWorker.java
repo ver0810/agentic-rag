@@ -73,13 +73,25 @@ public class DocumentIngestionWorker {
                 Integer chunkCount = knowledgeBaseService.getDocumentChunkCount(task.getSourceLocation());
                 ingestionTaskService.markSuccess(task, chunkCount);
             } catch (Exception ex) {
-                ingestionTaskService.markFailed(task, ex.getMessage());
-                log.error("Ingestion task failed: taskId={}", task.getId(), ex);
+                boolean retryable = isRetryable(ex);
+                ingestionTaskService.markFailed(task, ex.getMessage(), retryable);
+                log.error("Ingestion task failed: taskId={}, retryable={}", task.getId(), retryable, ex);
             } finally {
                 heartbeat.cancel(true);
                 heartbeatExecutor.shutdownNow();
             }
         }
+    }
+
+    private boolean isRetryable(Throwable ex) {
+        Throwable cause = ex;
+        while (cause != null) {
+            if (cause instanceof java.nio.file.NoSuchFileException) {
+                return false;
+            }
+            cause = cause.getCause();
+        }
+        return true;
     }
 
     private String buildWorkerId() {

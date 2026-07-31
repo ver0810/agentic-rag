@@ -176,6 +176,28 @@ public class IngestionTaskServiceImpl implements IngestionTaskService {
     @Override
     @Transactional
     public void markFailed(IngestionTaskEntity task, String errorMessage) {
+        markFailed(task, errorMessage, true);
+    }
+
+    @Override
+    @Transactional
+    public void markFailed(IngestionTaskEntity task, String errorMessage, boolean retryable) {
+        if (!retryable) {
+            LocalDateTime now = LocalDateTime.now();
+            ingestionTaskMapper.update(
+                    null,
+                    new LambdaUpdateWrapper<IngestionTaskEntity>()
+                            .eq(IngestionTaskEntity::getId, task.getId())
+                            .set(IngestionTaskEntity::getStatus, "FAILED")
+                            .set(IngestionTaskEntity::getErrorMessage, abbreviate(errorMessage))
+                            .set(IngestionTaskEntity::getRetryCount, task.getMaxRetries())
+                            .set(IngestionTaskEntity::getLeaseOwner, null)
+                            .set(IngestionTaskEntity::getLeaseUntil, null)
+                            .set(IngestionTaskEntity::getNextRunAt, null)
+                            .set(IngestionTaskEntity::getCompletedAt, now)
+                            .set(IngestionTaskEntity::getUpdateTime, now));
+            return;
+        }
         int currentRetryCount = task.getRetryCount() == null ? 0 : task.getRetryCount();
         int maxRetries = task.getMaxRetries() == null ? DEFAULT_MAX_RETRIES : task.getMaxRetries();
         LocalDateTime now = LocalDateTime.now();

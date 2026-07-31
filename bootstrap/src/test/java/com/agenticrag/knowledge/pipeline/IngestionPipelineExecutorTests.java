@@ -64,6 +64,11 @@ class IngestionPipelineExecutorTests {
                 List.of(first, second), ingestionTaskService, ingestionTaskMapper,
                 knowledgeDocumentMapper, knowledgeDocumentChunkLogMapper);
 
+        IngestionTaskEntity task = new IngestionTaskEntity();
+        task.setId("task-1");
+        task.setPipelineId("knowledge-default");
+        when(ingestionTaskMapper.selectById("task-1")).thenReturn(task);
+
         when(ingestionTaskService.startTaskNode(any(), eq("first"), eq(0), anyString())).thenReturn("n1");
         when(ingestionTaskService.startTaskNode(any(), eq("second"), eq(1), anyString())).thenReturn("n2");
 
@@ -104,6 +109,11 @@ class IngestionPipelineExecutorTests {
         IngestionPipelineExecutor executor = new IngestionPipelineExecutor(
                 List.of(first, second), ingestionTaskService, ingestionTaskMapper,
                 knowledgeDocumentMapper, knowledgeDocumentChunkLogMapper);
+
+        IngestionTaskEntity task = new IngestionTaskEntity();
+        task.setId("task-1");
+        task.setPipelineId("knowledge-default");
+        when(ingestionTaskMapper.selectById("task-1")).thenReturn(task);
 
         when(ingestionTaskService.startTaskNode(any(), eq("first"), eq(0), anyString())).thenReturn("n1");
         when(ingestionTaskService.startTaskNode(any(), eq("second"), eq(1), anyString())).thenReturn("n2");

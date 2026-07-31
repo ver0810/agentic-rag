@@ -21,6 +21,8 @@ public interface IngestionTaskService {
 
     void markFailed(IngestionTaskEntity task, String errorMessage);
 
+    void markFailed(IngestionTaskEntity task, String errorMessage, boolean retryable);
+
     void renewLease(String taskId, String workerId);
 
     String startTaskNode(IngestionTaskEntity task, String nodeType, int nodeOrder, String message);
